@@ -16,8 +16,8 @@ const Navbar = () => {
       <div className="w-9/10 md:w-85% flex justify-between mx-auto items-center py-4">
         {/* logo */}
         <div>
-          <h1 className="roboto-mono text-blue-600 text-2xl md:text-3xl cursor-pointer">
-            ResumeAI
+          <h1 className="outfit font-semibold text-blue-600 text-2xl md:text-3xl cursor-pointer">
+            Role_Fit
           </h1>
         </div>
         {/* lists */}

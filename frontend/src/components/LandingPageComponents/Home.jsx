@@ -31,7 +31,7 @@ const Home = () => {
         {/* right side */}
         <div className="lg:w-1/2 lg:flex lg:items-center lg:justify-center my-10 w-9/10 mx-auto md:flex md:justify-center">
           <img
-            className="max-w-full max-h-full object-contain transition-all shadow-2xl duration-500 ease-out hover:transform-[rotateY(-10deg)_rotateX(15deg)_scale(1.04)] scale-110"
+            className="max-w-full max-h-full object-contain transition-all shadow-2xl hover:drop-shadow-2xl duration-500 ease-out hover:transform-[rotateY(-10deg)_rotateX(15deg)_scale(1.04)] scale-110"
             src={mainImg}
             alt="ats img"
           />
