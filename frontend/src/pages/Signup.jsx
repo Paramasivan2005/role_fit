@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { Link } from "react-router-dom";
+import axios from "axios";
+import BACKEND_API from "../config/env";
+import ENV from "../config/env";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -20,7 +23,7 @@ const Signup = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
@@ -28,27 +31,34 @@ const Signup = () => {
       return;
     }
 
-    console.log(formData);
-
     // API signup
+    try {
+      const response = await axios.post(`${ENV.API_URL}/signup`, formData);
+      console.log(response.data);
+    } catch (error) {
+      console.error(error);
+    }
+
+    setFormData({
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    });
   };
 
   const handleGoogleSignup = () => {
-    window.location.href = `${import.meta.env.VITE_API_URL}/api/auth/google`;
+    window.location.href = `${BACKEND_API}/api/auth/google`;
   };
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden grid md:grid-cols-2">
-
         {/* Left Side */}
         <div className="hidden md:flex bg-slate-900 text-white p-10 lg:p-14 flex-col justify-between">
           <div>
             {/* Logo */}
-            <Link
-              to="/"
-              className="text-2xl font-bold tracking-tight"
-            >
+            <Link to="/" className="text-2xl font-bold tracking-tight">
               Role<span className="text-indigo-400">Fit</span>
             </Link>
 
@@ -56,14 +66,12 @@ const Signup = () => {
               <h1 className="text-4xl lg:text-5xl font-bold leading-tight">
                 Your career.
                 <br />
-                <span className="text-indigo-400">
-                  Your perfect fit.
-                </span>
+                <span className="text-indigo-400">Your perfect fit.</span>
               </h1>
 
               <p className="mt-6 text-slate-300 text-base lg:text-lg leading-relaxed">
-                Create professional, ATS-friendly resumes tailored
-                specifically to the roles you want.
+                Create professional, ATS-friendly resumes tailored specifically
+                to the roles you want.
               </p>
             </div>
           </div>
@@ -75,7 +83,6 @@ const Signup = () => {
 
         {/* Right Side */}
         <div className="p-6 sm:p-10 lg:p-14">
-          
           {/* Mobile Logo */}
           <div className="md:hidden mb-8">
             <Link
@@ -87,7 +94,6 @@ const Signup = () => {
           </div>
 
           <div className="max-w-md mx-auto">
-
             {/* Heading */}
             <div className="mb-7">
               <h2 className="text-3xl font-bold text-slate-900">
@@ -113,19 +119,13 @@ const Signup = () => {
             <div className="flex items-center gap-4 my-6">
               <div className="h-px bg-slate-200 flex-1" />
 
-              <span className="text-sm text-slate-400">
-                OR
-              </span>
+              <span className="text-sm text-slate-400">OR</span>
 
               <div className="h-px bg-slate-200 flex-1" />
             </div>
 
             {/* Signup Form */}
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-4"
-            >
-
+            <form onSubmit={handleSubmit} className="space-y-4">
               {/* Name */}
               <div>
                 <label
@@ -192,9 +192,7 @@ const Signup = () => {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowPassword(!showPassword)
-                    }
+                    onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500 hover:text-slate-700"
                   >
                     {showPassword ? "Hide" : "Show"}
@@ -226,9 +224,7 @@ const Signup = () => {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowConfirmPassword(!showConfirmPassword)
-                    }
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500 hover:text-slate-700"
                   >
                     {showConfirmPassword ? "Hide" : "Show"}
@@ -286,7 +282,6 @@ const Signup = () => {
                 Sign in
               </Link>
             </p>
-
           </div>
         </div>
       </div>
