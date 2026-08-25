@@ -1,4 +1,4 @@
-import { Pool, Result } from "pg"
+import { Pool } from "pg"
 import { DATABASE_URL } from "./env.js"
 import logger from "./logger.js";
 
@@ -17,4 +17,4 @@ export const connectDB = async () => {
 }
 
 await connectDB();
-export default pool;
+export default pool; 
