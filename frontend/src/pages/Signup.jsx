@@ -247,14 +247,14 @@ const Signup = () => {
                 >
                   I agree to the{" "}
                   <Link
-                    to="/terms"
+                    to="/term-conditions"
                     className="text-indigo-600 hover:text-indigo-700 font-medium"
                   >
                     Terms of Service
                   </Link>{" "}
                   and{" "}
                   <Link
-                    to="/privacy"
+                    to="/privacy-policy"
                     className="text-indigo-600 hover:text-indigo-700 font-medium"
                   >
                     Privacy Policy
