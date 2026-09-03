@@ -13,7 +13,7 @@ datasource db {
 }
 enum AuthProvider {
   LOCAL
-  GOOGLE
+  CLERK
 }
 
 model User {
