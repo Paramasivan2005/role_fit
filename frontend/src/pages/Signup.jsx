@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import BACKEND_API from "../config/env";
 import ENV from "../config/env";
+import { useSignUp } from "@clerk/react";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -47,8 +47,37 @@ const Signup = () => {
     });
   };
 
-  const handleGoogleSignup = () => {
-    window.location.href = `${BACKEND_API}/api/auth/google`;
+  const { signUp } = useSignUp();
+
+  const handleGoogleSignup = async () => {
+    console.log("🔥 Google button clicked");
+
+    if (!signUp) {
+      console.error("❌ Clerk signup is not available");
+      return;
+    }
+
+    console.log("✅ Clerk signup available");
+
+    try {
+      console.log("🚀 Starting Google OAuth...");
+
+      const { error } = await signUp.sso({
+        strategy: "oauth_google",
+        redirectCallbackUrl: "/sso-callback",
+        redirectUrl: "/dashboard",
+      });
+
+      if (error) {
+        console.error("❌ Google signup failed:", error);
+        console.error("❌ Error details:", JSON.stringify(error, null, 2));
+        return;
+      }
+
+      console.log("✅ Google OAuth started");
+    } catch (error) {
+      console.error("❌ Google signup failed:", error);
+    }
   };
 
   return (
@@ -109,7 +138,7 @@ const Signup = () => {
             <button
               type="button"
               onClick={handleGoogleSignup}
-              className="w-full h-12 flex items-center justify-center gap-3 border border-slate-300 rounded-lg hover:bg-slate-50 transition duration-200 font-medium text-slate-700"
+              className="w-full h-12 flex cursor-pointer items-center justify-center gap-3 border border-slate-300 rounded-lg hover:bg-slate-50 transition duration-200 font-medium text-slate-700"
             >
               <FcGoogle size={21} />
               Continue with Google
