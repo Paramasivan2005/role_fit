@@ -10,7 +10,6 @@ import AuthLayout from "../layouts/AuthLayout";
 import TermsAndConditions from "../pages/Terms&Conditions";
 import PrivacyPolicy from "../pages/Privacy_Policy";
 import Dashboard from "../pages/Dashboard";
-import { AuthenticateWithRedirectCallback } from "@clerk/react";
 const ForgotPassword = lazy(() => import("../pages/ForgetPassword"));
 
 const LandingPage = lazy(() => import("../pages/LandingPage"));
@@ -33,12 +32,7 @@ const router = createBrowserRouter(
         <Route path="term-conditions" element={<TermsAndConditions />} />
         <Route path="privacy-policy" element={<PrivacyPolicy />} />
       </Route>
-
-      {/* Clerk OAuth Callback */}
-      <Route
-        path="sso-callback"
-        element={<AuthenticateWithRedirectCallback />}
-      />
+      
 
       {/* Application */}
       <Route path="dashboard" element={<Dashboard />} />

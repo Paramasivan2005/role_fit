@@ -3,7 +3,7 @@ import { FcGoogle } from "react-icons/fc";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import ENV from "../config/env";
-import { useSignUp } from "@clerk/react";
+import { authClient } from "../lib/auth-client";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -47,36 +47,14 @@ const Signup = () => {
     });
   };
 
-  const { signUp } = useSignUp();
-
   const handleGoogleSignup = async () => {
-    console.log("🔥 Google button clicked");
-
-    if (!signUp) {
-      console.error("❌ Clerk signup is not available");
-      return;
-    }
-
-    console.log("✅ Clerk signup available");
-
     try {
-      console.log("🚀 Starting Google OAuth...");
-
-      const { error } = await signUp.sso({
-        strategy: "oauth_google",
-        redirectCallbackUrl: "/sso-callback",
-        redirectUrl: "/dashboard",
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "http://localhost:5173/dashboard",
       });
-
-      if (error) {
-        console.error("❌ Google signup failed:", error);
-        console.error("❌ Error details:", JSON.stringify(error, null, 2));
-        return;
-      }
-
-      console.log("✅ Google OAuth started");
     } catch (error) {
-      console.error("❌ Google signup failed:", error);
+      console.error("Google signup failed:", error);
     }
   };
 
