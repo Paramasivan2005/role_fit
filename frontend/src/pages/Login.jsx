@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import ENV from "../config/env";
+import { authClient } from "../lib/auth-client"
 
 const Login = () => {
   const navigate = useNavigate();
@@ -12,25 +15,70 @@ const Login = () => {
 
   const [showPassword, setShowPassword] = useState(false);
 
+  const [loading, setLoading] = useState(false);
+
+  const [error, setError] = useState("");
+
+  const [googleLoading, setGoogleLoading] = useState(false);
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
+
+    setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log(formData);
+    setError("");
+    setLoading(true);
 
-    // API login
-    // navigate("/dashboard");
+    try {
+      const response = await axios.post(
+        `${ENV.API_URL}/login`,
+        {
+          email: formData.email,
+          password: formData.password,
+        },
+        {
+          withCredentials: true,
+        },
+      );
+
+      console.log("Login successful:", response.data);
+
+      // Login successful → Dashboard
+      navigate("/dashboard");
+
+      setFormData(" ");
+    } catch (error) {
+      console.error("Login failed:", error);
+
+      setError(
+        error.response?.data?.message || "Something went wrong during login",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleGoogleLogin = () => {
-    // Redirect to your backend Google OAuth route
-    window.location.href = `${import.meta.env.VITE_API_URL}/api/auth/google`;
+  //  Google OAuth Login
+  const handleGoogleLogin = async () => {
+    try {
+      setError("");
+      setGoogleLoading(true);
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "http://localhost:5173/dashboard",
+      });
+    } catch (error) {
+      console.error("Google login failed:", error);
+      setError("Google login failed. Please try again.");
+      setGoogleLoading(false);
+    }
   };
 
   return (
@@ -39,6 +87,7 @@ const Login = () => {
         {/* Left Side */}
         <div className="hidden md:flex bg-slate-900 text-white p-10 lg:p-14 flex-col justify-between">
           <div>
+            {/* Logo */}
             <Link to="/" className="text-2xl font-bold tracking-tight">
               Role<span className="text-indigo-400">Fit</span>
             </Link>
@@ -74,6 +123,7 @@ const Login = () => {
           </div>
 
           <div className="max-w-md mx-auto">
+            {/* Heading */}
             <div className="mb-8">
               <h2 className="text-3xl font-bold text-slate-900">
                 Welcome back
@@ -88,7 +138,7 @@ const Login = () => {
             <button
               type="button"
               onClick={handleGoogleLogin}
-              className="w-full h-12 flex items-center justify-center gap-3 border border-slate-300 rounded-lg hover:bg-slate-50 transition duration-200 font-medium text-slate-700"
+              className="w-full h-12 flex cursor-pointer items-center justify-center gap-3 border border-slate-300 rounded-lg hover:bg-slate-50 transition duration-200 font-medium text-slate-700"
             >
               <FcGoogle size={21} />
               Continue with Google
@@ -102,6 +152,13 @@ const Login = () => {
 
               <div className="h-px bg-slate-200 flex-1"></div>
             </div>
+
+            {/* Error Message */}
+            {error && (
+              <div className="mb-5 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-600">
+                {error}
+              </div>
+            )}
 
             {/* Login Form */}
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -135,7 +192,6 @@ const Login = () => {
                   Password
                 </label>
 
-                {/* Password Input */}
                 <div className="relative">
                   <input
                     id="password"
@@ -176,7 +232,10 @@ const Login = () => {
                   className="cursor-pointer w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                 />
 
-                <label htmlFor="remember" className="cursor-pointer text-sm text-slate-600">
+                <label
+                  htmlFor="remember"
+                  className="cursor-pointer text-sm text-slate-600"
+                >
                   Remember me
                 </label>
               </div>
@@ -184,9 +243,10 @@ const Login = () => {
               {/* Submit */}
               <button
                 type="submit"
-                className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition duration-200"
+                disabled={loading}
+                className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition duration-200"
               >
-                Sign in
+                {loading ? "Signing in..." : "Sign in"}
               </button>
             </form>
 
