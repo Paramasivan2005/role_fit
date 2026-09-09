@@ -51,7 +51,7 @@ const Signup = () => {
     try {
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "http://localhost:5173/dashboard",
+        callbackURL: `${ENV.FRONTEND_URL}/dashboard`,
       });
     } catch (error) {
       console.error("Google signup failed:", error);

@@ -3,7 +3,7 @@ import { FcGoogle } from "react-icons/fc";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import ENV from "../config/env";
-import { authClient } from "../lib/auth-client"
+import { authClient } from "../lib/auth-client";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -72,7 +72,7 @@ const Login = () => {
       setGoogleLoading(true);
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "http://localhost:5173/dashboard",
+        callbackURL: `${ENV.FRONTEND_URL}/dashboard`,
       });
     } catch (error) {
       console.error("Google login failed:", error);
