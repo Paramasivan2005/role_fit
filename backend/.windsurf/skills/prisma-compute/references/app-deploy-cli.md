@@ -47,7 +47,7 @@ bunx @prisma/cli@latest auth login
 bunx @prisma/cli@latest auth whoami
 bunx @prisma/cli@latest project list --json
 bunx @prisma/cli@latest project show
-bunx @prisma/cli@latest project link <project-id-or-name>
+bunx @prisma/cli@latest project NavigationLink <project-id-or-name>
 ```
 
 `@prisma/cli` can keep multiple local browser-login workspace sessions. Running `auth login` again for a different workspace should add/update that workspace session and make it active; it should not delete the existing workspace session. The active workspace pointer decides which stored OAuth workspace normal commands use.
@@ -76,7 +76,7 @@ bunx @prisma/cli@latest auth logout --workspace <workspace-id-or-name>
 
 Plain `auth logout` clears all local OAuth workspace sessions. It does not unset `PRISMA_SERVICE_TOKEN`.
 
-For a new linked project:
+For a new NavigationLinked project:
 
 ```bash
 bunx @prisma/cli@latest project create my-app --json
@@ -96,7 +96,7 @@ Local auth storage is useful for debugging but should not be printed verbatim:
 
 ## Project, Branch, Database, and Env Scope
 
-Compute deploys resolve a target project, app, and branch. Be explicit when the user's intent is not the already linked default project/app:
+Compute deploys resolve a target project, app, and branch. Be explicit when the user's intent is not the already NavigationLinked default project/app:
 
 ```bash
 bunx @prisma/cli@latest project show --json
@@ -129,13 +129,13 @@ When a Compute app is connected to GitHub push-to-deploy, the default branch is 
 
 `app show`, `app list-deploys`, and `app logs` expose `--app`, `--project`, and for logs `--deployment`, not `--branch`. For branch debugging, capture the deployment id from deploy JSON and inspect that deployment or its logs.
 
-`app deploy --create-project <name>` creates and links a new Project before deploying. Use it only when the user wants a new Project. It conflicts with `--project` and `PRISMA_PROJECT_ID`, and `--yes` alone does not choose Project scope.
+`app deploy --create-project <name>` creates and NavigationLinks a new Project before deploying. Use it only when the user wants a new Project. It conflicts with `--project` and `PRISMA_PROJECT_ID`, and `--yes` alone does not choose Project scope.
 
 `app deploy --region <region>` only applies when deploy creates a new app. Existing apps keep their current region. Use `prisma.compute.ts` `region` for a durable default, and use the flag only for one-off new-app placement.
 
 ## Database and Env
 
-Create a Prisma Postgres database for the linked project:
+Create a Prisma Postgres database for the NavigationLinked project:
 
 ```bash
 bunx @prisma/cli@latest database create main --branch main --json
@@ -271,7 +271,7 @@ curl -i https://<deployment-url>
 
 If the deploy command returns JSON, parse the URL from the result and request that exact public URL. Do not accidentally test `localhost` or `127.0.0.1` instead of public ingress.
 
-Create/link a project during deploy:
+Create/NavigationLink a project during deploy:
 
 ```bash
 bunx @prisma/cli@latest app deploy \

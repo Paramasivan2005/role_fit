@@ -4,7 +4,7 @@ const PageSkeleton = () => {
   return (
     <div className="min-h-screen bg-slate-50 animate-pulse">
       {/* Navbar Skeleton */}
-      <div className="h-16 bg-white border-b border-slate-200">
+      {/* <div className="h-16 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           
           <div className="h-7 w-24 bg-slate-200 rounded-md" />
@@ -18,7 +18,7 @@ const PageSkeleton = () => {
 
           <div className="md:hidden h-8 w-8 bg-slate-200 rounded-md" />
         </div>
-      </div>
+      </div> */}
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

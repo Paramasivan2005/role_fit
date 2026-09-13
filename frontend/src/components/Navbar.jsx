@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { AiOutlineClose } from "react-icons/ai";
-import { Link } from "react-router-dom";
+import NavigationLink from "../components/NavigationLink";
 
 const Navbar = () => {
   const [isOpen, setOpen] = useState(false);
@@ -15,17 +15,17 @@ const Navbar = () => {
   };
 
   return (
-    <div className="shadow-md relative z-50">
+    <div className="shadow-md fixed top-0 left-0 w-full z-50 bg-white">
       <div className="w-9/10 md:w-[85%] flex justify-between mx-auto items-center py-4">
 
         {/* Logo */}
         <div>
-          <Link
+          <NavigationLink
             to="/"
             className="outfit font-semibold text-blue-600 text-2xl md:text-3xl cursor-pointer"
           >
             Role_Fit
-          </Link>
+          </NavigationLink>
         </div>
 
         {/* Lists */}
@@ -50,20 +50,20 @@ const Navbar = () => {
           <div className="flex gap-5 items-center">
 
             {/* Login */}
-            <Link
+            <NavigationLink
               to="/login"
               className="hidden md:block border outfit border-black/30 px-5 py-1.5 rounded-md hover:bg-slate-200 cursor-pointer duration-300"
             >
               Login
-            </Link>
+            </NavigationLink>
 
             {/* Get Started */}
-            <Link
+            <NavigationLink
               to="/signup"
               className="text-nowrap outfit bg-blue-600 hover:bg-blue-500 duration-300 cursor-pointer px-3 py-1 md:px-5 md:py-1.5 rounded-md text-white"
             >
               Get Started
-            </Link>
+            </NavigationLink>
 
             {/* Mobile Menu */}
             {isOpen ? (
@@ -106,13 +106,13 @@ const Navbar = () => {
           </li>
         </ul>
 
-        <Link
+        <NavigationLink
           to="/login"
           onClick={handleClose}
           className="mx-3 mb-3 text-center outfit outline-none border px-5 py-1.5 rounded-md text-white bg-blue-600 cursor-pointer duration-300"
         >
           Login
-        </Link>
+        </NavigationLink>
       </div>
     </div>
   );

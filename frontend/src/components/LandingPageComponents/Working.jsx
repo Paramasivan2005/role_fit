@@ -9,7 +9,9 @@ const Working = () => {
     <div className="my-20">
       {/* title */}
       <div>
-        <h1 className="outfit text-4xl md:text-5xl text-center ">How It Works</h1>
+        <h1 className="outfit text-4xl md:text-5xl text-center ">
+          How It Works
+        </h1>
         <p className="montserrat text-slate-600 text-center mt-2">
           From blank page to perfectly tailored application in four simple
           steps.
@@ -43,8 +45,8 @@ const Working = () => {
           <h1 className="outfit text-black mt-2 text-xl">Paste Job Details</h1>
 
           <p className="mt-2 outfit text-slate-600">
-            Drop in the description from LinkedIn, Indeed or directly from the
-            employer
+            Drop in the description from NavigationLinkedIn, Indeed or directly
+            from the employer
           </p>
         </div>
 

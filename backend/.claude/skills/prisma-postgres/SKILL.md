@@ -14,28 +14,29 @@ Guidance for creating, managing, and integrating Prisma Postgres across interact
 ## When to Apply
 
 Reference this skill when:
+
 - Setting up Prisma Postgres from Prisma Console
 - Provisioning instant temporary databases with `create-db`
-- Linking an existing local project with `prisma postgres link`
+- NavigationLinking an existing local project with `prisma postgres NavigationLink`
 - Managing Prisma Postgres resources via Management API
 - Using `@prisma/management-api-sdk` in TypeScript/JavaScript
 - Handling claim URLs, connection strings, regions, and auth flows
 
 ## Rule Categories by Priority
 
-| Priority | Category | Impact | Prefix |
-|----------|----------|--------|--------|
-| 1 | CLI Provisioning | CRITICAL | `create-db-cli` |
-| 2 | Management API | CRITICAL | `management-api` |
-| 3 | Management API SDK | HIGH | `management-api-sdk` |
-| 4 | Console and Connections | HIGH | `console-and-connections` |
+| Priority | Category                | Impact   | Prefix                    |
+| -------- | ----------------------- | -------- | ------------------------- |
+| 1        | CLI Provisioning        | CRITICAL | `create-db-cli`           |
+| 2        | Management API          | CRITICAL | `management-api`          |
+| 3        | Management API SDK      | HIGH     | `management-api-sdk`      |
+| 4        | Console and Connections | HIGH     | `console-and-connections` |
 
 ## Quick Reference
 
 - `create-db-cli` - instant databases and current CLI flags (`--ttl`, `--copy`, `--quiet`, `--open`)
 - `management-api` - service token and OAuth API workflows
 - `management-api-sdk` - typed SDK usage with token storage
-- `console-and-connections` - Console operations, `prisma postgres link`, direct TCP connections, and serverless-driver choices
+- `console-and-connections` - Console operations, `prisma postgres NavigationLink`, direct TCP connections, and serverless-driver choices
 
 ## Core Workflows
 
@@ -83,18 +84,18 @@ npx -y @prisma/cli@latest database backup list db_123
 
 For automation, prefer `--json --no-interactive`, resolve ids before mutations, and verify the installed command's help because this CLI is beta.
 
-### 3. Link an existing local project
+### 3. NavigationLink an existing local project
 
-Use `prisma postgres link` when the database already exists and you want to wire a local project to it:
+Use `prisma postgres NavigationLink` when the database already exists and you want to wire a local project to it:
 
 ```bash
-prisma postgres link
+prisma postgres NavigationLink
 ```
 
 For CI or other non-interactive environments:
 
 ```bash
-prisma postgres link --api-key "<your-api-key>" --database "db_..."
+prisma postgres NavigationLink --api-key "<your-api-key>" --database "db_..."
 ```
 
 This flow updates your local `.env` with `DATABASE_URL`, then you can run `prisma generate` and `prisma migrate dev`.

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
-import { Link } from "react-router-dom";
+import NavigationLink from "../components/NavigationLink";
 import axios from "axios";
 import ENV from "../config/env";
 import { authClient } from "../lib/auth-client";
@@ -83,9 +83,12 @@ const Signup = () => {
         <div className="hidden md:flex bg-slate-900 text-white p-10 lg:p-14 flex-col justify-between">
           <div>
             {/* Logo */}
-            <Link to="/" className="text-2xl font-bold tracking-tight">
+            <NavigationLink
+              to="/"
+              className="text-2xl font-bold tracking-tight"
+            >
               Role<span className="text-indigo-400">Fit</span>
-            </Link>
+            </NavigationLink>
 
             <div className="mt-20">
               <h1 className="text-4xl lg:text-5xl font-bold leading-tight">
@@ -110,12 +113,12 @@ const Signup = () => {
         <div className="p-6 sm:p-10 lg:p-14">
           {/* Mobile Logo */}
           <div className="md:hidden mb-8">
-            <Link
+            <NavigationLink
               to="/"
               className="text-2xl font-bold tracking-tight text-slate-900"
             >
               Role<span className="text-indigo-600">Fit</span>
-            </Link>
+            </NavigationLink>
           </div>
 
           <div className="max-w-md mx-auto">
@@ -218,7 +221,7 @@ const Signup = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500 hover:text-slate-700"
+                    className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500 hover:text-slate-700"
                   >
                     {showPassword ? "Hide" : "Show"}
                   </button>
@@ -250,7 +253,7 @@ const Signup = () => {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500 hover:text-slate-700"
+                    className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500 hover:text-slate-700"
                   >
                     {showConfirmPassword ? "Hide" : "Show"}
                   </button>
@@ -273,19 +276,19 @@ const Signup = () => {
                   className="text-sm text-slate-600 leading-5"
                 >
                   I agree to the{" "}
-                  <Link
+                  <NavigationLink
                     to="/term-conditions"
                     className="text-indigo-600 hover:text-indigo-700 font-medium"
                   >
                     Terms of Service
-                  </Link>{" "}
+                  </NavigationLink>{" "}
                   and{" "}
-                  <Link
+                  <NavigationLink
                     to="/privacy-policy"
                     className="text-indigo-600 hover:text-indigo-700 font-medium"
                   >
                     Privacy Policy
-                  </Link>
+                  </NavigationLink>
                   .
                 </label>
               </div>
@@ -302,12 +305,12 @@ const Signup = () => {
             {/* Login */}
             <p className="text-center text-sm text-slate-500 mt-7">
               Already have an account?{" "}
-              <Link
+              <NavigationLink
                 to="/login"
                 className="font-semibold text-indigo-600 hover:text-indigo-700"
               >
                 Sign in
-              </Link>
+              </NavigationLink>
             </p>
           </div>
         </div>

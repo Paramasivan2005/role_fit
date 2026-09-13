@@ -1,31 +1,27 @@
 import React, { useEffect, useRef } from "react";
-import { useNavigation } from "react-router-dom";
 import LoadingBar from "react-top-loading-bar";
 
+import { useNavigationProgress } from "../context/NavigationProgressContext";
+
 const NavigationLoader = () => {
-  const navigation = useNavigation();
   const loadingBarRef = useRef(null);
 
-  useEffect(() => {
-    let timer;
+  const { isNavigating } = useNavigationProgress();
 
-    if (navigation.state === "loading") {
+  useEffect(() => {
+    if (isNavigating) {
       loadingBarRef.current?.continuousStart();
     } else {
-      timer = setTimeout(() => {
-        loadingBarRef.current?.complete();
-      }, 300);
+      loadingBarRef.current?.complete();
     }
-
-    return () => clearTimeout(timer);
-  }, [navigation.state]);
+  }, [isNavigating]);
 
   return (
     <LoadingBar
       ref={loadingBarRef}
       height={3}
       color="#2563eb"
-      shadow={true}
+      shadow
     />
   );
 };

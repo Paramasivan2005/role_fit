@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { Link, useNavigate } from "react-router-dom";
+import NavigationLink from "../components/NavigationLink";
 import axios from "axios";
 import ENV from "../config/env";
 import { authClient } from "../lib/auth-client";
@@ -101,9 +102,12 @@ const Login = () => {
         <div className="hidden md:flex bg-slate-900 text-white p-10 lg:p-14 flex-col justify-between">
           <div>
             {/* Logo */}
-            <Link to="/" className="text-2xl font-bold tracking-tight">
+            <NavigationLink
+              to="/"
+              className="text-2xl font-bold tracking-tight"
+            >
               Role<span className="text-indigo-400">Fit</span>
-            </Link>
+            </NavigationLink>
 
             <div className="mt-20">
               <h1 className="text-4xl lg:text-5xl font-bold leading-tight">
@@ -127,12 +131,12 @@ const Login = () => {
         <div className="p-6 sm:p-10 lg:p-14">
           {/* Mobile Logo */}
           <div className="md:hidden mb-10">
-            <Link
+            <NavigationLink
               to="/"
               className="text-2xl font-bold tracking-tight text-slate-900"
             >
               Role<span className="text-indigo-600">Fit</span>
-            </Link>
+            </NavigationLink>
           </div>
 
           <div className="max-w-md mx-auto">
@@ -229,12 +233,12 @@ const Login = () => {
 
                 {/* Forgot Password */}
                 <div className="flex justify-end mt-2">
-                  <Link
+                  <NavigationLink
                     to="/forgot-password"
                     className="text-sm font-medium text-indigo-600 hover:text-indigo-700 transition"
                   >
                     Forgot password?
-                  </Link>
+                  </NavigationLink>
                 </div>
               </div>
 
