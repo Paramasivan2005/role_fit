@@ -12,6 +12,10 @@ export const auth = betterAuth({
 
   baseURL: process.env.BETTER_AUTH_URL,
 
+  account: {
+    storeStateStrategy: "cookie",
+  },
+
   secret: process.env.BETTER_AUTH_SECRET,
 
   trustedOrigins: [
