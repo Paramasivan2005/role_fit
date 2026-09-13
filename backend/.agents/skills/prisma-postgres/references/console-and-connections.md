@@ -25,21 +25,21 @@ You can also inspect data locally:
 npx prisma studio
 ```
 
-## Linking an existing project
+## NavigationLinking an existing project
 
-If the Prisma Postgres database already exists, link the local project instead of provisioning a new one:
+If the Prisma Postgres database already exists, NavigationLink the local project instead of provisioning a new one:
 
 ```bash
-prisma postgres link
+prisma postgres NavigationLink
 ```
 
 For CI or non-interactive usage:
 
 ```bash
-prisma postgres link --api-key "<your-api-key>" --database "db_..."
+prisma postgres NavigationLink --api-key "<your-api-key>" --database "db_..."
 ```
 
-This command updates or creates `.env` with `DATABASE_URL`. If the project is already linked, use `--force` to re-link. After linking, run `prisma generate`, then `prisma migrate dev` if you need to apply the schema.
+This command updates or creates `.env` with `DATABASE_URL`. If the project is already NavigationLinked, use `--force` to re-NavigationLink. After NavigationLinking, run `prisma generate`, then `prisma migrate dev` if you need to apply the schema.
 
 ## Connection setup
 

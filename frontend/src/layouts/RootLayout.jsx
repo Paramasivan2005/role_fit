@@ -1,14 +1,18 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Navbar from "../components/Navbar";
 import { Outlet } from "react-router-dom";
-import NavigationLoader from "../components/NavigationLoader";
+import PageSkeleton from "../components/PageSkeleton";
 
 const RootLayout = () => {
   return (
     <div>
-      <NavigationLoader />
       <Navbar />
-      <Outlet />
+
+      <main className="pt-18">
+        <Suspense fallback={<PageSkeleton />}>
+          <Outlet />
+        </Suspense>
+      </main>
     </div>
   );
 };

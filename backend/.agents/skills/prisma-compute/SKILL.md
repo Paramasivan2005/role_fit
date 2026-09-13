@@ -82,16 +82,16 @@ Use this skill for:
 
 ## Rules by Priority
 
-| Priority | Category | Impact | Prefix |
-|----------|----------|--------|--------|
-| 1 | Command verification | CRITICAL | `verify-` |
-| 2 | Auth and workspace selection | CRITICAL | `auth-` |
-| 3 | Framework readiness | CRITICAL | `framework-` |
-| 4 | Runtime host and port binding | CRITICAL | `runtime-` |
-| 5 | Typed Compute config | HIGH | `config-` |
-| 6 | Branch, environment, and database wiring | HIGH | `env-` |
-| 7 | Deploy operations | HIGH | `deploy-` |
-| 8 | SDK and API automation | MEDIUM | `sdk-` |
+| Priority | Category                                 | Impact   | Prefix       |
+| -------- | ---------------------------------------- | -------- | ------------ |
+| 1        | Command verification                     | CRITICAL | `verify-`    |
+| 2        | Auth and workspace selection             | CRITICAL | `auth-`      |
+| 3        | Framework readiness                      | CRITICAL | `framework-` |
+| 4        | Runtime host and port binding            | CRITICAL | `runtime-`   |
+| 5        | Typed Compute config                     | HIGH     | `config-`    |
+| 6        | Branch, environment, and database wiring | HIGH     | `env-`       |
+| 7        | Deploy operations                        | HIGH     | `deploy-`    |
+| 8        | SDK and API automation                   | MEDIUM   | `sdk-`       |
 
 ## Quick Rules
 
@@ -131,7 +131,7 @@ Use this skill for:
 ### 5. Typed Compute Config
 
 - `config-optional-simple-app` - `prisma.compute.ts` is not required to deploy a normal single app; use flags when there is no durable config.
-- `config-init-formalizer` - Generate a fresh config with `bunx @prisma/cli@latest init`: it detects the framework, pins name/framework/httpPort (plus entry for Bun/Hono), and offers the Project link. `--format json` writes a dependency-free `prisma.compute.json` instead. `init` refuses when any config already exists, never scaffolds code, and never deploys.
+- `config-init-formalizer` - Generate a fresh config with `bunx @prisma/cli@latest init`: it detects the framework, pins name/framework/httpPort (plus entry for Bun/Hono), and offers the Project NavigationLink. `--format json` writes a dependency-free `prisma.compute.json` instead. `init` refuses when any config already exists, never scaffolds code, and never deploys.
 - `config-use-prisma-compute-ts` - Put reusable deploy defaults in `prisma.compute.ts` with `defineComputeConfig`, not in `prisma.config.ts`.
 - `config-app-vs-apps` - Use `app` for a single deploy target and `apps` for monorepos or multi-app repos; define exactly one.
 - `config-monorepo-roots` - For monorepos, use `prisma.compute.ts` to declare app targets, roots, framework defaults, entrypoints, ports, and env inputs.
@@ -159,7 +159,7 @@ Use this skill for:
 - `deploy-build-logs` - Use `@prisma/cli build logs <build-id>` for GitHub/Console build output. Use `app logs` for runtime deployment logs; the two ids are different.
 - `deploy-noninteractive-auth` - Non-interactive deploys need either the correct active stored OAuth workspace or a supported service token env var; never print the token.
 - `deploy-json-for-agents` - Use `--json --no-interactive` for scripts and agent-readable output.
-- `deploy-create-project` - Use `--create-project <name>` only when the user wants deploy to create and link a new project; it conflicts with `--project` and `PRISMA_PROJECT_ID`.
+- `deploy-create-project` - Use `--create-project <name>` only when the user wants deploy to create and NavigationLink a new project; it conflicts with `--project` and `PRISMA_PROJECT_ID`.
 - `deploy-ops-targets` - App show/open/logs/list-deploys/promote/rollback/remove and domain commands can also accept `[app]` targets from `prisma.compute.ts`.
 - `deploy-report-cli-bugs` - On `UNEXPECTED_ERROR` or an unresolvable failure, report it with the feedback command; see "Send Feedback and Report CLI Issues" above.
 

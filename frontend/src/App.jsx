@@ -1,15 +1,10 @@
-import React, { Suspense } from "react";
+import React from "react";
 import { RouterProvider } from "react-router-dom";
 
 import router from "./router/Router";
-import PageSkeleton from "./components/PageSkeleton";
 
 const App = () => {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <RouterProvider router={router} />
-    </Suspense>
-  );
+  return <RouterProvider router={router} />;
 };
 
 export default App;

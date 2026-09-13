@@ -8,7 +8,7 @@ For monorepos or multi-app repositories, use `prisma.compute.ts`: it is the prac
 
 ## Generating a Config with `init`
 
-Prefer `bunx @prisma/cli@latest init` over hand-writing a fresh single-app config. It detects the framework from the same registry deploy uses, pins `name`, `framework`, and `httpPort` (plus `entry` for Bun and Hono), previews every value with its source, offers the `@prisma/compute-sdk` devDependency for editor types, and offers the Project link. Useful flags: `--framework`, `--entry`, `--http-port`, `--name`, `--no-link`, `--json`.
+Prefer `bunx @prisma/cli@latest init` over hand-writing a fresh single-app config. It detects the framework from the same registry deploy uses, pins `name`, `framework`, and `httpPort` (plus `entry` for Bun and Hono), previews every value with its source, offers the `@prisma/compute-sdk` devDependency for editor types, and offers the Project NavigationLink. Useful flags: `--framework`, `--entry`, `--http-port`, `--name`, `--no-NavigationLink`, `--json`.
 
 `--format json` writes a dependency-free static `prisma.compute.json` instead of the TypeScript config; a later explicit `init --format ts` converts it in place when the config needs to become programmatic. `init` fails with `INIT_CONFIG_EXISTS` when any compute config already exists, never scaffolds application code, and never deploys. Multi-app monorepo configs are still written by hand.
 
@@ -62,16 +62,16 @@ Do not define both. Besides `app`/`apps`, the only other allowed top-level key i
 
 Each app target accepts:
 
-| Field | Meaning |
-|-------|---------|
-| `name` | Deployed app name. Defaults to the `apps` key, then CLI inference. |
-| `region` | Compute region id used only when deploy creates a new app. Existing apps keep their current region. |
-| `root` | App directory relative to the config file. Defaults to the config directory. |
-| `framework` | Deploy framework: `nextjs`, `nuxt`, `astro`, `hono`, `nestjs`, `tanstack-start`, `custom`, or `bun`. |
-| `entry` | Entrypoint path for Bun/Hono-style deploys, relative to the app root. |
-| `httpPort` | Deployed HTTP port. Use this for fixed-port apps. |
-| `env` | Dotenv file path string, or `{ file, vars }`. Paths resolve from the config directory. |
-| `build` | `{ command, outputDirectory, entrypoint }`. Present means the config owns build settings for that target. |
+| Field       | Meaning                                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------------------- |
+| `name`      | Deployed app name. Defaults to the `apps` key, then CLI inference.                                        |
+| `region`    | Compute region id used only when deploy creates a new app. Existing apps keep their current region.       |
+| `root`      | App directory relative to the config file. Defaults to the config directory.                              |
+| `framework` | Deploy framework: `nextjs`, `nuxt`, `astro`, `hono`, `nestjs`, `tanstack-start`, `custom`, or `bun`.      |
+| `entry`     | Entrypoint path for Bun/Hono-style deploys, relative to the app root.                                     |
+| `httpPort`  | Deployed HTTP port. Use this for fixed-port apps.                                                         |
+| `env`       | Dotenv file path string, or `{ file, vars }`. Paths resolve from the config directory.                    |
+| `build`     | `{ command, outputDirectory, entrypoint }`. Present means the config owns build settings for that target. |
 
 `env` examples:
 

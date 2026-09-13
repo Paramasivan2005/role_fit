@@ -10,6 +10,7 @@ import AuthLayout from "../layouts/AuthLayout";
 import TermsAndConditions from "../pages/Terms&Conditions";
 import PrivacyPolicy from "../pages/Privacy_Policy";
 import Dashboard from "../pages/Dashboard";
+import NavigationLayout from "../layouts/NavigationLayout";
 const ForgotPassword = lazy(() => import("../pages/ForgetPassword"));
 
 const LandingPage = lazy(() => import("../pages/LandingPage"));
@@ -18,13 +19,11 @@ const Signup = lazy(() => import("../pages/Signup"));
 
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route path="/">
-      {/* Public */}
+    <Route path="/" element={<NavigationLayout />}>
       <Route element={<RootLayout />}>
         <Route index element={<LandingPage />} />
       </Route>
 
-      {/* Authentication */}
       <Route element={<AuthLayout />}>
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
@@ -32,9 +31,7 @@ const router = createBrowserRouter(
         <Route path="term-conditions" element={<TermsAndConditions />} />
         <Route path="privacy-policy" element={<PrivacyPolicy />} />
       </Route>
-      
 
-      {/* Application */}
       <Route path="dashboard" element={<Dashboard />} />
     </Route>,
   ),
