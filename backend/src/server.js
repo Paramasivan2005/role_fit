@@ -1,14 +1,19 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+
 import { PORT } from "./config/env.js";
 import "./config/db.js";
 import logger from "./config/logger.js";
 import authRoute from "./routes/auth.Route.js";
+
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./config/auth.js";
 
 const app = express();
+
+// Trust Render's reverse proxy
+app.set("trust proxy", 1);
 
 const corsOptions = {
   origin: [
