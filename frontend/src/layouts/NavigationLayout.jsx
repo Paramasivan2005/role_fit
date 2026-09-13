@@ -1,13 +1,11 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
 
-import NavigationLoader from "../components/NavigationLoader";
-import NavigationWatcher from "../components/NavigationWatcher";
-import NavigationSkeleton from "../components/NavigationSkeleton";
+import NavigationLoader from "../components/NavigationComponents/NavigationLoader";
+import NavigationWatcher from "../components/NavigationComponents/NavigationWatcher";
+import NavigationSkeleton from "../components/NavigationComponents/NavigationSkeleton";
 
-import {
-  NavigationProgressProvider,
-} from "../context/NavigationProgressContext";
+import { NavigationProgressProvider } from "../context/NavigationProgressContext";
 
 const NavigationLayout = () => {
   return (

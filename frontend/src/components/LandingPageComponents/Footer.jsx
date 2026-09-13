@@ -1,4 +1,5 @@
 import React from "react";
+import NavigationLink from "../NavigationComponents/NavigationLink";
 
 const Footer = () => {
   return (
@@ -33,33 +34,33 @@ const Footer = () => {
 
         {/* Links */}
         <nav className="flex flex-wrap justify-center items-center gap-x-5 gap-y-2">
-          <a
-            href="#"
+          <NavigationLink
+            to={"privacy-policy"}
             className="montserrat text-xs md:text-sm text-slate-700 hover:text-blue-600 transition-colors"
           >
             Privacy Policy
-          </a>
+          </NavigationLink>
 
-          <a
-            href="#"
+          <NavigationLink
+            to={"term-conditions"}
             className="montserrat text-xs md:text-sm text-slate-700 hover:text-blue-600 transition-colors"
           >
             Terms of Service
-          </a>
+          </NavigationLink>
 
-          <a
-            href="#"
+          <NavigationLink
+            to={"cookie-policy"}
             className="montserrat text-xs md:text-sm text-slate-700 hover:text-blue-600 transition-colors"
           >
             Cookie Policy
-          </a>
+          </NavigationLink>
 
-          <a
-            href="#"
+          <NavigationLink
+            to={"contact-us"}
             className="montserrat text-xs md:text-sm text-slate-700 hover:text-blue-600 transition-colors"
           >
             Contact Us
-          </a>
+          </NavigationLink>
         </nav>
       </div>
     </footer>

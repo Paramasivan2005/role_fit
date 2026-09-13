@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
-import Navbar from "../components/Navbar";
+import Navbar from "../components/Navbars/Navbar";
 import { Outlet } from "react-router-dom";
-import PageSkeleton from "../components/PageSkeleton";
+import PageSkeleton from "../components/SkeletonPage/PageSkeleton";
 
 const RootLayout = () => {
   return (

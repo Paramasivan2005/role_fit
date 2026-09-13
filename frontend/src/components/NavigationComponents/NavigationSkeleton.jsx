@@ -1,6 +1,6 @@
 import React from "react";
-import PageSkeleton from "./PageSkeleton";
-import { useNavigationProgress } from "../context/NavigationProgressContext";
+import PageSkeleton from "../SkeletonPage/PageSkeleton";
+import { useNavigationProgress } from "../../context/NavigationProgressContext";
 
 const NavigationSkeleton = () => {
   const { isNavigating } = useNavigationProgress();
