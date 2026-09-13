@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import ENV from "../config/env";
 import { authClient } from "../lib/auth-client";
+import { toast } from "react-toastify";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -15,6 +16,7 @@ const Signup = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -26,28 +28,43 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!acceptedTerms) {
+      toast.error("Please agree to the Terms of Service and Privacy Policy.");
+      return;
+    }
+
     if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match");
+      toast.error("Passwords do not match");
       return;
     }
 
     // API signup
     try {
       const response = await axios.post(`${ENV.API_URL}/signup`, formData);
-      console.log(response.data);
+
+      toast.success(response.data.message || "Account created successfully!");
+
+      setFormData({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+      });
     } catch (error) {
       console.error(error);
-    }
 
-    setFormData({
-      name: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-    });
+      toast.error(
+        error.response?.data?.message || "Signup failed. Please try again.",
+      );
+    }
   };
 
   const handleGoogleSignup = async () => {
+    if (!acceptedTerms) {
+      toast.error("Please agree to the Terms of Service and Privacy Policy.");
+      return;
+    }
+
     try {
       await authClient.signIn.social({
         provider: "google",
@@ -55,6 +72,7 @@ const Signup = () => {
       });
     } catch (error) {
       console.error("Google signup failed:", error);
+      toast.error("Google signup failed. Please try again.");
     }
   };
 
@@ -244,6 +262,8 @@ const Signup = () => {
                 <input
                   id="terms"
                   type="checkbox"
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
                   required
                   className="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                 />

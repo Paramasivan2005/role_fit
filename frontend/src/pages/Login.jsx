@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import ENV from "../config/env";
 import { authClient } from "../lib/auth-client";
+import { toast } from "react-toastify";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -50,16 +51,22 @@ const Login = () => {
 
       console.log("Login successful:", response.data);
 
-      // Login successful → Dashboard
+      toast.success(response.data.message || "Login successful!");
+
       navigate("/dashboard");
 
-      setFormData(" ");
+      setFormData({
+        email: "",
+        password: "",
+      });
     } catch (error) {
       console.error("Login failed:", error);
 
-      setError(
-        error.response?.data?.message || "Something went wrong during login",
-      );
+      const message =
+        error.response?.data?.message || "Something went wrong during login";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -70,13 +77,19 @@ const Login = () => {
     try {
       setError("");
       setGoogleLoading(true);
+
       await authClient.signIn.social({
         provider: "google",
         callbackURL: `${ENV.FRONTEND_URL}/dashboard`,
       });
     } catch (error) {
       console.error("Google login failed:", error);
-      setError("Google login failed. Please try again.");
+
+      const message = "Google login failed. Please try again.";
+
+      setError(message);
+      toast.error(message);
+
       setGoogleLoading(false);
     }
   };
@@ -138,10 +151,11 @@ const Login = () => {
             <button
               type="button"
               onClick={handleGoogleLogin}
-              className="w-full h-12 flex cursor-pointer items-center justify-center gap-3 border border-slate-300 rounded-lg hover:bg-slate-50 transition duration-200 font-medium text-slate-700"
+              disabled={googleLoading}
+              className="w-full h-12 flex cursor-pointer items-center justify-center gap-3 border border-slate-300 rounded-lg hover:bg-slate-50 disabled:bg-slate-100 disabled:cursor-not-allowed transition duration-200 font-medium text-slate-700"
             >
               <FcGoogle size={21} />
-              Continue with Google
+              {googleLoading ? "Signing in..." : "Continue with Google"}
             </button>
 
             {/* Divider */}
