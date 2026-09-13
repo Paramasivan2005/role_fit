@@ -7,15 +7,17 @@ import {
 
 import RootLayout from "../layouts/RootLayout";
 import AuthLayout from "../layouts/AuthLayout";
-import TermsAndConditions from "../pages/Terms&Conditions";
-import PrivacyPolicy from "../pages/Privacy_Policy";
+import TermsAndConditions from "../pages/LegalPages/Terms&Conditions";
+import PrivacyPolicy from "../pages/LegalPages/Privacy_Policy";
 import Dashboard from "../pages/Dashboard";
 import NavigationLayout from "../layouts/NavigationLayout";
-const ForgotPassword = lazy(() => import("../pages/ForgetPassword"));
+import CookiePolicy from "../pages/LegalPages/CookiePolicy";
+import ContactUs from "../pages/LegalPages/ContactUs";
+const ForgotPassword = lazy(() => import("../pages/AuthPages/ForgetPassword"));
 
 const LandingPage = lazy(() => import("../pages/LandingPage"));
-const Login = lazy(() => import("../pages/Login"));
-const Signup = lazy(() => import("../pages/Signup"));
+const Login = lazy(() => import("../pages/AuthPages/Login"));
+const Signup = lazy(() => import("../pages/AuthPages/Signup"));
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -30,6 +32,8 @@ const router = createBrowserRouter(
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="term-conditions" element={<TermsAndConditions />} />
         <Route path="privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="cookie-policy" element={<CookiePolicy />} />
+        <Route path="contact-us" element={<ContactUs />} />
       </Route>
 
       <Route path="dashboard" element={<Dashboard />} />

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import NavigationLink from "../components/NavigationLink";
+import NavigationLink from "../../components/NavigationComponents/NavigationLink";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();

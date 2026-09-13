@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
-import NavigationLink from "../components/NavigationLink";
+import NavigationLink from "../../components/NavigationComponents/NavigationLink";
 import axios from "axios";
-import ENV from "../config/env";
-import { authClient } from "../lib/auth-client";
+import ENV from "../../config/env";
+import { authClient } from "../../lib/auth-client";
 import { toast } from "react-toastify";
 
 const Signup = () => {

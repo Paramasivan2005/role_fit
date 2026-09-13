@@ -1,20 +1,13 @@
 import React from "react";
-import {
-  Link,
-  useLocation,
-  useResolvedPath,
-} from "react-router-dom";
+import { Link, useLocation, useResolvedPath } from "react-router-dom";
 
-import {
-  useNavigationProgress,
-} from "../context/NavigationProgressContext";
+import { useNavigationProgress } from "../../context/NavigationProgressContext";
 
 const NavigationLink = ({ children, onClick, to, ...props }) => {
   const location = useLocation();
   const resolvedPath = useResolvedPath(to);
 
-  const { isNavigating, startNavigation } =
-    useNavigationProgress();
+  const { isNavigating, startNavigation } = useNavigationProgress();
 
   const handleClick = (event) => {
     const isSamePage =
@@ -50,11 +43,7 @@ const NavigationLink = ({ children, onClick, to, ...props }) => {
   };
 
   return (
-    <Link
-      to={to}
-      {...props}
-      onClick={handleClick}
-    >
+    <Link to={to} {...props} onClick={handleClick}>
       {children}
     </Link>
   );
