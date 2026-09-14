@@ -14,6 +14,7 @@ import NavigationLayout from "../layouts/NavigationLayout";
 import CookiePolicy from "../pages/LegalPages/CookiePolicy";
 import ContactUs from "../pages/LegalPages/ContactUs";
 import LegalPagesLayout from "../layouts/LegalPagesLayout";
+import DashboardLayout from "../layouts/DashboardLayout";
 const ForgotPassword = lazy(() => import("../pages/AuthPages/ForgetPassword"));
 
 const LandingPage = lazy(() => import("../pages/LandingPage"));
@@ -23,7 +24,6 @@ const Signup = lazy(() => import("../pages/AuthPages/Signup"));
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<NavigationLayout />}>
-
       {/* Landing page Layout */}
       <Route element={<RootLayout />}>
         <Route index element={<LandingPage />} />
@@ -44,7 +44,10 @@ const router = createBrowserRouter(
         <Route path="contact-us" element={<ContactUs />} />
       </Route>
 
-      <Route path="dashboard" element={<Dashboard />} />
+      {/* Dashboard layout */}
+      <Route element={<DashboardLayout />}>
+        <Route path="dashboard" element={<Dashboard />} />
+      </Route>
     </Route>,
   ),
 );
