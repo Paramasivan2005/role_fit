@@ -118,6 +118,7 @@ const Templates = () => {
 
               <div className="relative h-107.5 overflow-hidden bg-gray-100">
                 <iframe
+                  loading="lazy"
                   src={`${template.fileUrl}#toolbar=0&navpanes=0&scrollbar=0`}
                   title={template.name}
                   className="pointer-events-none h-full w-full origin-top scale-[1.01] transition-transform duration-500 group-hover:scale-[1.035]"
