@@ -6,6 +6,7 @@ import { PORT } from "./config/env.js";
 import "./config/db.js";
 import logger from "./config/logger.js";
 import authRoute from "./routes/auth.Route.js";
+import templateRoute from "./routes/template.Route.js"
 
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./config/auth.js";
@@ -35,6 +36,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 app.use("/", authRoute);
+app.use("/", templateRoute)
 
 app.listen(PORT, () => {
   logger.info(`server is running on port ${PORT}`);

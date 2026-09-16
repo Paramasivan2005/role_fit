@@ -57,7 +57,7 @@ const pricingPlans = [
 
 const Pricing = () => {
   return (
-    <section className="my-20 w-9/10 mx-auto">
+    <section id="pricing" className="my-20 w-9/10 mx-auto scroll-mt-24">
       {/* Heading */}
       <div className="text-center mb-12">
         <p className="text-blue-600 font-semibold outfit">Simple Pricing</p>

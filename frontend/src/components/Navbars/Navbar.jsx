@@ -30,17 +30,26 @@ const Navbar = () => {
         {/* Lists */}
         <div>
           <ul className="hidden text-slate-700 md:flex gap-5">
-            <li className="cursor-pointer px-4 py-1 rounded-2xl hover:bg-slate-50 hover:text-blue-500 duration-200">
+            <NavigationLink
+              to={"features"}
+              className="cursor-pointer px-4 py-1 rounded-2xl hover:bg-slate-50 hover:text-blue-500 duration-200"
+            >
               Features
-            </li>
+            </NavigationLink>
 
-            <li className="cursor-pointer px-4 py-1 rounded-2xl hover:bg-slate-50 hover:text-blue-500 duration-200">
+            <NavigationLink
+              to={"templates"}
+              className="cursor-pointer px-4 py-1 rounded-2xl hover:bg-slate-50 hover:text-blue-500 duration-200"
+            >
               Templates
-            </li>
+            </NavigationLink>
 
-            <li className="cursor-pointer px-4 py-1 rounded-2xl hover:bg-slate-50 hover:text-blue-500 duration-200">
+            <NavigationLink
+              to="/#pricing"
+              className="cursor-pointer px-4 py-1 rounded-2xl hover:bg-slate-50 hover:text-blue-500 duration-200"
+            >
               Pricing
-            </li>
+            </NavigationLink>
           </ul>
         </div>
 

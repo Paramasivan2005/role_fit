@@ -6,10 +6,13 @@ import NavigationWatcher from "../components/NavigationComponents/NavigationWatc
 import NavigationSkeleton from "../components/NavigationComponents/NavigationSkeleton";
 
 import { NavigationProgressProvider } from "../context/NavigationProgressContext";
+import ScrollToTop from "../components/ScrollToTop/ScrollToTop";
 
 const NavigationLayout = () => {
   return (
     <NavigationProgressProvider>
+      <ScrollToTop />
+
       <NavigationLoader />
       <NavigationWatcher />
       <NavigationSkeleton />
