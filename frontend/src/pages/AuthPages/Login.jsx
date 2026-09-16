@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { Link, useNavigate } from "react-router-dom";
 import NavigationLink from "../../components/NavigationComponents/NavigationLink";
-import axios from "axios";
 import ENV from "../../config/env";
 import { authClient } from "../../lib/auth-client";
 import { toast } from "react-toastify";
+import axios from "axios";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -33,45 +33,46 @@ const Login = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    setError("");
-    setLoading(true);
+  setError("");
+  setLoading(true);
 
-    try {
-      const response = await axios.post(
-        `${ENV.API_URL}/login`,
-        {
-          email: formData.email,
-          password: formData.password,
-        },
-        {
-          withCredentials: true,
-        },
-      );
+  try {
+    const response = await axios.post(
+      `${ENV.API_URL}/login`,
+      {
+        email: formData.email,
+        password: formData.password,
+      },
+      {
+        withCredentials: true,
+      },
+    );
 
-      console.log("Login successful:", response.data);
+    console.log("Login successful:", response.data);
 
-      toast.success(response.data.message || "Login successful!");
+    toast.success("Login successful!");
 
-      navigate("/dashboard");
+    setFormData({
+      email: "",
+      password: "",
+    });
 
-      setFormData({
-        email: "",
-        password: "",
-      });
-    } catch (error) {
-      console.error("Login failed:", error);
+    navigate("/dashboard");
+  } catch (error) {
+    console.error("Login failed:", error);
 
-      const message =
-        error.response?.data?.message || "Something went wrong during login";
+    const message =
+      error?.response?.data?.message ||
+      "Something went wrong during login.";
 
-      setError(message);
-      toast.error(message);
-    } finally {
-      setLoading(false);
-    }
-  };
+    setError(message);
+    toast.error(message);
+  } finally {
+    setLoading(false);
+  }
+};
 
   //  Google OAuth Login
   const handleGoogleLogin = async () => {

@@ -82,20 +82,7 @@ const MobileBottomNav = () => {
 
             {/* Bottom Sheet */}
             <motion.div
-              className="
-                fixed
-                bottom-0
-                left-0
-                right-0
-                z-50
-                overflow-hidden
-                rounded-t-[28px]
-                border-t
-                border-gray-200
-                bg-white
-                shadow-[0_-15px_50px_rgba(0,0,0,0.15)]
-                md:hidden
-              "
+              className="fixed bottom-0 left-0 right-0 z-50 overflow-hidden rounded-t-[28px] border-t border-gray-200 bg-white shadow-[0_-15px_50px_rgba(0,0,0,0.15)] md:hidden"
               initial={{
                 y: "100%",
                 opacity: 0.8,
@@ -133,20 +120,7 @@ const MobileBottomNav = () => {
 
                 <button
                   onClick={() => setShowMore(false)}
-                  className="
-                    flex
-                    h-9
-                    w-9
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-gray-100
-                    text-gray-500
-                    transition
-                    hover:bg-gray-200
-                    hover:text-gray-900
-                    active:scale-90
-                  "
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 active:scale-90"
                 >
                   <X size={18} />
                 </button>
@@ -176,41 +150,11 @@ const MobileBottomNav = () => {
                       <NavLink
                         to={item.path}
                         onClick={() => setShowMore(false)}
-                        className="
-                          group
-                          flex
-                          items-center
-                          gap-3
-                          rounded-2xl
-                          border
-                          border-gray-100
-                          bg-gray-50/70
-                          p-3
-                          transition
-                          duration-200
-                          hover:border-blue-100
-                          hover:bg-blue-50/60
-                          active:scale-[0.98]
-                        "
+                        className="group flex items-center gap-3 rounded-2xl border border-gray-100 bg-gray-50/70 p-3 transition duration-200 hover:border-blue-100 hover:bg-blue-50/60 active:scale-[0.98]"
                       >
                         {/* Icon */}
                         <div
-                          className="
-                            flex
-                            h-11
-                            w-11
-                            shrink-0
-                            items-center
-                            justify-center
-                            rounded-xl
-                            bg-white
-                            text-gray-600
-                            shadow-sm
-                            ring-1
-                            ring-gray-100
-                            transition
-                            group-hover:text-blue-600
-                          "
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-gray-600 shadow-sm ring-1 ring-gray-100 transition group-hover:text-blue-600"
                         >
                           <Icon size={20} />
                         </div>
@@ -229,12 +173,7 @@ const MobileBottomNav = () => {
                         {/* Arrow */}
                         <ChevronRight
                           size={18}
-                          className="
-                            text-gray-400
-                            transition
-                            group-hover:translate-x-0.5
-                            group-hover:text-blue-600
-                          "
+                          className="text-gray-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600"
                         />
                       </NavLink>
                     </motion.div>
@@ -255,37 +194,10 @@ const MobileBottomNav = () => {
                     delay: 0.26,
                     duration: 0.25,
                   }}
-                  className="
-                    group
-                    flex
-                    w-full
-                    items-center
-                    gap-3
-                    rounded-2xl
-                    border
-                    border-transparent
-                    p-3
-                    text-left
-                    transition
-                    hover:border-red-100
-                    hover:bg-red-50
-                    active:scale-[0.98]
-                  "
+                  className="group flex w-full items-center gap-3 rounded-2xl border border-transparent p-3 text-left transition hover:border-red-100 hover:bg-red-50 active:sc"
                 >
                   <div
-                    className="
-                      flex
-                      h-11
-                      w-11
-                      shrink-0
-                      items-center
-                      justify-center
-                      rounded-xl
-                      bg-red-50
-                      text-red-500
-                      transition
-                      group-hover:bg-red-100
-                    "
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-500 transition group-hove"
                   >
                     <LogOut size={20} />
                   </div>
@@ -317,24 +229,7 @@ const MobileBottomNav = () => {
       {/* ================= BOTTOM NAV ================= */}
 
       <nav
-        className="
-          fixed
-          bottom-0
-          left-0
-          right-0
-          z-30
-          flex
-          h-17
-          items-center
-          justify-around
-          border-t
-          border-gray-200/80
-          bg-white/95
-          px-2
-          shadow-[0_-5px_20px_rgba(0,0,0,0.05)]
-          backdrop-blur-md
-          md:hidden
-        "
+        className="fixed bottom-0 left-0 right-0 z-30 flex h-17 items-center justify-around border-t border-gray-200/80 bg-white/95 px-2 shadow-[0_-5px_20px_rgba(0,0,0,0.05)] backdrop-blur-md md:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
