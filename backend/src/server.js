@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { connectRedis } from "./config/redis.js"
 
 import { PORT } from "./config/env.js";
 import "./config/db.js";
@@ -38,6 +39,19 @@ app.use(cookieParser());
 app.use("/", authRoute);
 app.use("/", templateRoute)
 
-app.listen(PORT, () => {
-  logger.info(`server is running on port ${PORT}`);
-});
+const startServer = async (req, res) => {
+  try {
+    await connectRedis();
+
+    app.listen(PORT, () => {
+      logger.info(`server is running on port ${PORT}`)
+    });
+  } catch (error) {
+    logger.error("server startup error: ", error)
+    process.exit(1);
+  }
+};
+
+startServer();
+
+
