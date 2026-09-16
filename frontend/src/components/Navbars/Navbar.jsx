@@ -111,7 +111,7 @@ const Navbar = () => {
           </NavigationLink>
 
           <NavigationLink
-            to={"templates"}
+            to={"/#pricing"}
             className="cursor-pointer px-4 py-1 rounded-2xl hover:bg-slate-50 hover:text-blue-500 duration-200"
           >
             Pricing
