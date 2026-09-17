@@ -13,10 +13,10 @@ const ProtectedRoute = () => {
     const checkAuth = async () => {
       try {
         const response = await axios.get(
-          `${ENV.API_URL}/api/auth/get-session`,
+          `${window.location.origin}/api/auth/get-session`,
           {
             withCredentials: true,
-          }
+          },
         );
 
         setUser(response.data?.user ?? null);
@@ -40,13 +40,7 @@ const ProtectedRoute = () => {
   }
 
   if (!user) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location.pathname }}
-      />
-    );
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
   return <Outlet />;
