@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import NavigationLink from "../../components/NavigationComponents/NavigationLink";
-import axios from "axios";
 import ENV from "../../config/env";
 import { authClient } from "../../lib/auth-client";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
 const Signup = () => {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -17,6 +19,8 @@ const Signup = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [isSigningUp, setIsSigningUp] = useState(false);
+  const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -38,11 +42,21 @@ const Signup = () => {
       return;
     }
 
-    // API signup
-    try {
-      const response = await axios.post(`${ENV.API_URL}/signup`, formData);
+    setIsSigningUp(true);
 
-      toast.success(response.data.message || "Account created successfully!");
+    try {
+      const { data, error } = await authClient.signUp.email({
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password,
+      });
+
+      if (error) {
+        toast.error(error.message || "Signup failed");
+        return;
+      }
+
+      toast.success("Account created successfully!");
 
       setFormData({
         name: "",
@@ -50,12 +64,16 @@ const Signup = () => {
         password: "",
         confirmPassword: "",
       });
+
+      navigate("/dashboard");
     } catch (error) {
-      console.error(error);
+      console.error("Signup failed:", error);
 
       toast.error(
         error.response?.data?.message || "Signup failed. Please try again.",
       );
+    } finally {
+      setIsSigningUp(false);
     }
   };
 
@@ -65,6 +83,8 @@ const Signup = () => {
       return;
     }
 
+    setIsGoogleSigningIn(true);
+
     try {
       await authClient.signIn.social({
         provider: "google",
@@ -73,6 +93,7 @@ const Signup = () => {
     } catch (error) {
       console.error("Google signup failed:", error);
       toast.error("Google signup failed. Please try again.");
+      setIsGoogleSigningIn(false);
     }
   };
 
@@ -137,10 +158,20 @@ const Signup = () => {
             <button
               type="button"
               onClick={handleGoogleSignup}
-              className="w-full h-12 flex cursor-pointer items-center justify-center gap-3 border border-slate-300 rounded-lg hover:bg-slate-50 transition duration-200 font-medium text-slate-700"
+              disabled={isGoogleSigningIn || isSigningUp}
+              className="w-full h-12 flex cursor-pointer items-center justify-center gap-3 border border-slate-300 rounded-lg hover:bg-slate-50 transition duration-200 font-medium text-slate-700 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <FcGoogle size={21} />
-              Continue with Google
+              {isGoogleSigningIn ? (
+                <>
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" />
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  <FcGoogle size={21} />
+                  Continue with Google
+                </>
+              )}
             </button>
 
             {/* Divider */}
@@ -268,7 +299,7 @@ const Signup = () => {
                   checked={acceptedTerms}
                   onChange={(e) => setAcceptedTerms(e.target.checked)}
                   required
-                  className="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="cursor-pointer mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                 />
 
                 <label
@@ -296,9 +327,17 @@ const Signup = () => {
               {/* Submit */}
               <button
                 type="submit"
-                className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition duration-200"
+                disabled={isSigningUp || isGoogleSigningIn}
+                className="cursor-pointer w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                Create account
+                {isSigningUp ? (
+                  <>
+                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-300 border-t-white" />
+                    Creating account...
+                  </>
+                ) : (
+                  "Create account"
+                )}
               </button>
             </form>
 

@@ -12,11 +12,14 @@ const ProtectedRoute = () => {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await axios.get(`${ENV.API_URL}/me`, {
-          withCredentials: true,
-        });
+        const response = await axios.get(
+          `${ENV.API_URL}/api/auth/get-session`,
+          {
+            withCredentials: true,
+          }
+        );
 
-        setUser(response.data.user);
+        setUser(response.data?.user ?? null);
       } catch (error) {
         console.error("Authentication check failed:", error);
         setUser(null);

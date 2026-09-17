@@ -8,98 +8,72 @@ datasource db {
   provider = "postgresql"
 }
 
-enum AuthProvider {
-  LOCAL
-  GOOGLE
-}
-
 model User {
-  id    String @id @default(cuid())
-  name  String
-  email String @unique
-
-  // Better Auth required fields
-  emailVerified Boolean @default(false)
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
   image         String?
-
-  // Your existing local authentication
-  password String?
-
-  // Your application-specific fields
-  authProvider    AuthProvider @default(LOCAL)
-  providerId      String?
-  avatarUrl       String?
-  isEmailVerified Boolean      @default(false)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt     DateTime
+  updatedAt     DateTime
 
   sessions Session[]
   accounts Account[]
 
-  @@unique([authProvider, providerId])
   @@map("user")
 }
 
 model Session {
-  id     String @id @default(cuid())
-  userId String
-
-  token     String   @unique
+  id        String   @id
   expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime
+  updatedAt DateTime
 
   ipAddress String?
   userAgent String?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
   @@map("session")
+  @@index([userId])
 }
 
 model Account {
-  id     String @id @default(cuid())
-  userId String
-
+  id         String @id
   accountId  String
   providerId String
-
-  accessToken  String?
-  refreshToken String?
-  idToken      String?
-
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-
-  scope    String?
-  password String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  userId     String
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  issuer String
+  accessToken          String?
+  refreshToken         String?
+  idToken              String?
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                String?
+  password             String?
 
-  @@index([userId])
-  @@unique([issuer, accountId], map: "account_issuer_accountId_uidx")
+  createdAt DateTime
+  updatedAt DateTime
+
+  @@unique([providerId, accountId])
   @@map("account")
+  @@index([userId])
 }
 
 model Verification {
-  id         String   @id @default(cuid())
+  id         String    @id
   identifier String
   value      String
   expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([identifier])
   @@map("verification")
+  @@index([identifier])
 }
 
 model ResumeTemplate {
