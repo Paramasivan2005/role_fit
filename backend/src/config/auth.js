@@ -24,8 +24,6 @@ export const auth = betterAuth({
   },
 
   account: {
-    storeStateStrategy: "cookie",
-
     accountLinking: {
       enabled: true,
       trustedProviders: ["google"],
