@@ -6,7 +6,6 @@ import { connectRedis } from "./config/redis.js"
 import { PORT } from "./config/env.js";
 import "./config/db.js";
 import logger from "./config/logger.js";
-import authRoute from "./routes/auth.Route.js";
 import templateRoute from "./routes/template.Route.js"
 
 import { toNodeHandler } from "better-auth/node";
@@ -36,7 +35,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-app.use("/", authRoute);
 app.use("/", templateRoute)
 
 const startServer = async (req, res) => {

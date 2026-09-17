@@ -33,46 +33,46 @@ const Login = () => {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  setError("");
-  setLoading(true);
+    setError("");
+    setLoading(true);
 
-  try {
-    const response = await axios.post(
-      `${ENV.API_URL}/login`,
-      {
-        email: formData.email,
+    try {
+      const { data, error } = await authClient.signIn.email({
+        email: formData.email.trim().toLowerCase(),
         password: formData.password,
-      },
-      {
-        withCredentials: true,
-      },
-    );
+      });
 
-    console.log("Login successful:", response.data);
+      if (error) {
+        const message = error.message || "Invalid email or password.";
 
-    toast.success("Login successful!");
+        setError(message);
+        toast.error(message);
+        return;
+      }
 
-    setFormData({
-      email: "",
-      password: "",
-    });
+      console.log("Login successful:", data);
 
-    navigate("/dashboard");
-  } catch (error) {
-    console.error("Login failed:", error);
+      toast.success("Login successful!");
 
-    const message =
-      error?.response?.data?.message ||
-      "Something went wrong during login.";
+      setFormData({
+        email: "",
+        password: "",
+      });
 
-    setError(message);
-    toast.error(message);
-  } finally {
-    setLoading(false);
-  }
-};
+      navigate("/dashboard");
+    } catch (error) {
+      console.error("Login failed:", error);
+
+      const message = "Something went wrong during login.";
+
+      setError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   //  Google OAuth Login
   const handleGoogleLogin = async () => {

@@ -10,7 +10,7 @@ import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import AuthLayout from "../layouts/AuthLayout";
 import TermsAndConditions from "../pages/LegalPages/Terms&Conditions";
 import PrivacyPolicy from "../pages/LegalPages/Privacy_Policy";
-import Dashboard from "../pages/Dashboard";
+import Dashboard from "../pages/Dashboard/Dashboard";
 import NavigationLayout from "../layouts/NavigationLayout";
 import CookiePolicy from "../pages/LegalPages/CookiePolicy";
 import ContactUs from "../pages/LegalPages/ContactUs";
