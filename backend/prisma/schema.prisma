@@ -88,3 +88,13 @@ model ResumeTemplate {
 
   @@index([isActive])
 }
+
+model PasswordReset {
+  id         String   @id @default(cuid())
+  email      String
+  otp        String
+  resetToken String?  @unique
+  verified   Boolean  @default(false)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+}

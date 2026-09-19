@@ -18,6 +18,8 @@ import Templates from "../pages/Templates/Templates"
 import LegalPagesLayout from "../layouts/LegalPagesLayout";
 import DashboardLayout from "../layouts/DashboardLayout";
 import Features from "../pages/Features";
+import VerifyOTP from "../pages/AuthPages/Verify-otp";
+import ResetPassword from "../pages/AuthPages/ResetPassword";
 const ForgotPassword = lazy(() => import("../pages/AuthPages/ForgetPassword"));
 
 const LandingPage = lazy(() => import("../pages/LandingPage"));
@@ -39,6 +41,8 @@ const router = createBrowserRouter(
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="verify-otp" element={<VerifyOTP />} />
+        <Route path="reset-password" element={<ResetPassword />}/>
       </Route>
 
       {/* Legalpages Layout */}
