@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import axios from "axios";
 import NavigationLink from "../../components/NavigationComponents/NavigationLink";
+import ENV from "../../config/env";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
@@ -15,22 +18,10 @@ const ForgotPassword = () => {
       setLoading(true);
 
       // API call
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/auth/forgot-password`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email }),
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Something went wrong");
-      }
+      const response = await axios.post(`${ENV.API_URL}/forget-password`, {
+        email,
+      });
+      toast.success(response.data.message || "OTP sent successfully");
 
       // Move to OTP verification
       navigate("/verify-otp", {
@@ -38,7 +29,7 @@ const ForgotPassword = () => {
       });
     } catch (error) {
       console.error(error);
-      alert(error.message);
+      toast.error(error.response?.data?.message || "Failed to send OTP");
     } finally {
       setLoading(false);
     }
@@ -125,7 +116,7 @@ const ForgotPassword = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition duration-200 flex items-center justify-center gap-2"
+                className="cursor-pointer w-full h-12 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition duration-200 flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>

@@ -5,7 +5,6 @@ import NavigationLink from "../../components/NavigationComponents/NavigationLink
 import ENV from "../../config/env";
 import { authClient } from "../../lib/auth-client";
 import { toast } from "react-toastify";
-import axios from "axios";
 
 const Login = () => {
   const navigate = useNavigate();
