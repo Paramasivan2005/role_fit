@@ -6,10 +6,9 @@ import PageSkeleton from "../components/SkeletonPage/PageSkeleton";
 const RootLayout = () => {
   return (
     <div>
-      <Navbar />
-
       <main className="pt-18">
         <Suspense fallback={<PageSkeleton />}>
+          <Navbar />
           <Outlet />
         </Suspense>
       </main>

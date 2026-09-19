@@ -1,10 +1,33 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { AiOutlineClose } from "react-icons/ai";
+import axios from "axios";
 import NavigationLink from "../NavigationComponents/NavigationLink";
 
 const Navbar = () => {
   const [isOpen, setOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await axios.get(
+          `${window.location.origin}/api/auth/get-session`,
+          {
+            withCredentials: true,
+          },
+        );
+        setUser(response.data?.user ?? null);
+      } catch (error) {
+        console.error("Authentication Error: ", error);
+        setUser(null);
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+    checkAuth();
+  }, []);
 
   const handleHamburger = () => {
     setOpen(true);
@@ -57,20 +80,32 @@ const Navbar = () => {
         <div>
           <div className="flex gap-5 items-center">
             {/* Login */}
-            <NavigationLink
-              to="/login"
-              className="hidden md:block border outfit border-black/30 px-5 py-1.5 rounded-md hover:bg-slate-200 cursor-pointer duration-300"
-            >
-              Login
-            </NavigationLink>
+            {authLoading ? (
+              <div className="h-9 w-28 rounded-md bg-slate-200 animate-pulse" />
+            ) : user ? (
+              <NavigationLink
+                to="/dashboard"
+                className="hidden md:block text-nowrap outfit bg-blue-600 hover:bg-blue-500 duration-300 cursor-pointer px-3 py-1 md:px-5 md:py-1.5 rounded-md text-white"
+              >
+                Dashboard
+              </NavigationLink>
+            ) : (
+              <>
+                <NavigationLink
+                  to="/login"
+                  className="hidden md:block border outfit border-black/30 px-5 py-1.5 rounded-md hover:bg-slate-200 cursor-pointer duration-300"
+                >
+                  Login
+                </NavigationLink>
 
-            {/* Get Started */}
-            <NavigationLink
-              to="/signup"
-              className="text-nowrap outfit bg-blue-600 hover:bg-blue-500 duration-300 cursor-pointer px-3 py-1 md:px-5 md:py-1.5 rounded-md text-white"
-            >
-              Get Started
-            </NavigationLink>
+                <NavigationLink
+                  to="/signup"
+                  className="text-nowrap outfit bg-blue-600 hover:bg-blue-500 duration-300 cursor-pointer px-3 py-1 md:px-5 md:py-1.5 rounded-md text-white"
+                >
+                  Get Started
+                </NavigationLink>
+              </>
+            )}
 
             {/* Mobile Menu */}
             {isOpen ? (
@@ -118,13 +153,25 @@ const Navbar = () => {
           </NavigationLink>
         </ul>
 
-        <NavigationLink
-          to="/login"
-          onClick={handleClose}
-          className="mx-3 mb-3 text-center outfit outline-none border px-5 py-1.5 rounded-md text-white bg-blue-600 cursor-pointer duration-300"
-        >
-          Login
-        </NavigationLink>
+        {authLoading ? (
+          <div className="mx-3 mb-3 h-9 rounded-md bg-slate-200 animate-pulse" />
+        ) : user ? (
+          <NavigationLink
+            to="/dashboard"
+            onClick={handleClose}
+            className="mx-3 mb-3 text-center outfit border px-5 py-1.5 rounded-md text-white bg-blue-600 cursor-pointer"
+          >
+            Dashboard
+          </NavigationLink>
+        ) : (
+          <NavigationLink
+            to="/login"
+            onClick={handleClose}
+            className="mx-3 mb-3 text-center outfit border px-5 py-1.5 rounded-md text-white bg-blue-600 cursor-pointer"
+          >
+            Login
+          </NavigationLink>
+        )}
       </div>
     </div>
   );
