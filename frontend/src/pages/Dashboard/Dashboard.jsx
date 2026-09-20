@@ -1,9 +1,260 @@
-import React from 'react'
+import React from "react";
+
+import { BiAnalyse } from "react-icons/bi";
+import { FaRegFileAlt } from "react-icons/fa";
+import { RxUpdate } from "react-icons/rx";
+import { IoMdEye } from "react-icons/io";
+import { MdKeyboardArrowRight } from "react-icons/md";
+import { IoSearchOutline } from "react-icons/io5";
+import { LuFilePlus2 } from "react-icons/lu";
+import { MdOutlineMail } from "react-icons/md";
 
 const Dashboard = () => {
-  return (
-    <div>Dashboard</div>
-  )
-}
+  const atsScore = 82;
 
-export default Dashboard
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+
+    if (hour < 12) {
+      return "Good Morning";
+    }
+
+    if (hour < 17) {
+      return "Good Afternoon";
+    }
+
+    if (hour < 21) {
+      return "Good Evening";
+    }
+
+    return "Good Night";
+  };
+
+  const jobMatches = [
+    {
+      role: "Frontend Developer",
+      company: "Google",
+      match: 91,
+      skills: ["React", "TypeScript"],
+    },
+    {
+      role: "Full Stack Developer",
+      company: "Microsoft",
+      match: 84,
+      skills: ["C#", "Azure"],
+    },
+    {
+      role: "React Developer",
+      company: "Tech Startup Inc.",
+      match: 78,
+      skills: [],
+    },
+  ];
+
+  const quickActions = [
+    {
+      icon: <LuFilePlus2 />,
+      title: "Create Resume",
+    },
+    {
+      icon: <IoSearchOutline />,
+      title: "Analyze Job",
+    },
+    {
+      icon: <FaRegFileAlt />,
+      title: "Check ATS Score",
+    },
+    {
+      icon: <MdOutlineMail />,
+      title: "Create Cover Letter",
+    },
+  ];
+
+  return (
+    <div className="md:ml-18 lg:ml-64 px-4 sm:px-6 lg:px-10">
+      <div>
+        {/* ================= TOP SECTION ================= */}
+        <div className="w-full max-w-7xl mx-auto py-5 flex flex-col sm:flex-row gap-4 sm:gap-0 sm:items-center justify-between">
+          {/* Greeting */}
+          <div>
+            <h1 className="outfit text-2xl sm:text-3xl">
+              {getGreeting()}, Paramasivan 👋
+            </h1>
+
+            <p className="pt-1 text-sm sm:text-base text-slate-600">
+              Ready to create a resume that matches your next opportunity?
+            </p>
+          </div>
+
+          {/* Analyze Job Button */}
+          <div>
+            <button className="arimo rounded-md px-4 py-2 flex gap-1 items-center justify-center bg-blue-600 hover:bg-blue-700 duration-200 text-white cursor-pointer">
+              <BiAnalyse />
+              <span>Analyze a Job</span>
+            </button>
+          </div>
+        </div>
+
+        {/* ================= MASTER CONTENT ================= */}
+        <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 pb-10">
+          {/* ================= LEFT SECTION ================= */}
+          <div className="min-w-0">
+            {/* ================= MASTER RESUME ================= */}
+            <div className="w-full max-w-3xl border border-slate-200 shadow-sm rounded-lg p-4 sm:p-5">
+              {/* Resume Header */}
+              <div className="flex justify-between gap-3">
+                {/* Resume Information */}
+                <div className="flex gap-2 min-w-0">
+                  <div className="shrink-0">
+                    <div className="bg-blue-100 text-blue-600 rounded-lg p-3 w-fit">
+                      <FaRegFileAlt size={23} />
+                    </div>
+                  </div>
+
+                  <div className="min-w-0">
+                    <h1 className="text-xl sm:text-2xl truncate">
+                      Master Resume
+                    </h1>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-gray-700 mt-1">
+                      <RxUpdate />
+
+                      <span>Last Updated 2 Hours ago</span>
+
+                      <span className="bg-green-100 text-green-700 px-1.5 py-0.5 rounded">
+                        Completed
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ATS Score */}
+                <div className="text-right shrink-0">
+                  <span className="text-xl sm:text-2xl text-blue-600">
+                    {atsScore}%
+                  </span>
+
+                  <p className="text-xs text-slate-500">ATS Score</p>
+                </div>
+              </div>
+
+              {/* ATS Progress Bar */}
+              <div className="w-full h-1.5 my-5 bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-blue-600 rounded-full duration-500"
+                  style={{ width: `${atsScore}%` }}
+                />
+              </div>
+
+              {/* Resume Buttons */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button className="cursor-pointer hover:scale-[1.02] duration-300 px-4 py-2 bg-white border border-slate-200 shadow-sm rounded-md">
+                  Edit Resume
+                </button>
+
+                <button className="cursor-pointer hover:scale-[1.02] duration-300 flex gap-1 items-center justify-center px-4 py-2 bg-blue-50 border border-slate-200 shadow-sm rounded-md">
+                  <IoMdEye size={20} />
+                  Preview
+                </button>
+              </div>
+            </div>
+
+            {/* ================= LATEST JOB MATCHES ================= */}
+            <div className="w-full max-w-3xl mt-7">
+              {/* Heading */}
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-lg sm:text-xl font-medium">
+                  Latest Job Matches
+                </h2>
+
+                <button className="text-xs sm:text-sm text-blue-600 hover:text-blue-800 cursor-pointer">
+                  View All
+                </button>
+              </div>
+
+              {/* Job Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {jobMatches.map((job, index) => (
+                  <div
+                    key={index}
+                    className={`
+                      border
+                      border-slate-200
+                      rounded-lg
+                      p-3
+                      hover:shadow-md
+                      duration-200
+                      ${index === 2 ? "sm:col-span-2" : ""}
+                    `}
+                  >
+                    {/* Job Header */}
+                    <div className="flex justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="font-medium truncate">{job.role}</h3>
+
+                        <p className="text-xs text-slate-500">{job.company}</p>
+                      </div>
+
+                      {/* Match */}
+                      <span className="shrink-0 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-md">
+                        {job.match}% Match
+                      </span>
+                    </div>
+
+                    {/* Skills */}
+                    {job.skills.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-3">
+                        {job.skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="text-[11px] bg-slate-100 text-slate-600 px-2 py-1 rounded"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* ================= RIGHT SECTION ================= */}
+          <div className="w-full max-w-sm lg:max-w-none">
+            {/* ================= QUICK ACTIONS ================= */}
+            <div className="border border-slate-200 rounded-lg p-4 sm:p-5 shadow-sm">
+              <h2 className="text-lg sm:text-xl font-medium mb-4">
+                Quick Actions
+              </h2>
+
+              <div className="flex flex-col gap-2">
+                {quickActions.map((action, index) => (
+                  <button
+                    key={index}
+                    className="w-full flex items-center justify-between px-3 py-3 border border-slate-200 rounded-md hover:bg-slate-50 hover:border-slate-300 duration-200 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-blue-600 bg-blue-50 p-2 rounded-md">
+                        {action.icon}
+                      </span>
+
+                      <span className="text-sm">{action.title}</span>
+                    </div>
+
+                    <MdKeyboardArrowRight
+                      size={20}
+                      className="text-slate-400"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;

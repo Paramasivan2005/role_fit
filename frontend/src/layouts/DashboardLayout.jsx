@@ -1,23 +1,31 @@
-import React, { Suspense } from 'react'
-import AuthSidebar from "../components/Navbars/AuthSidebar"
-import PageSkeleton from "../components/SkeletonPage/PageSkeleton"
-import { Outlet } from "react-router-dom"
-import MobileBottomNav from '../components/Navbars/MobileBottomNav'
+import React, { Suspense } from "react";
+import { Outlet } from "react-router-dom";
+
+import AuthSidebar from "../components/Navbars/AuthSidebar";
+import MobileBottomNav from "../components/Navbars/MobileBottomNav";
+import ProfileNotify from "../components/NotificationComponent/ProfileNotify";
+import PageSkeleton from "../components/SkeletonPage/PageSkeleton";
 
 const DashboardLayout = () => {
   return (
-    <div>
-        <AuthSidebar />
+    <div className="min-h-screen">
+      {/* Desktop Sidebar */}
+      <AuthSidebar />
 
-        <main className='pt-18'>
-            <Suspense fallback={<PageSkeleton />}>
-                <Outlet />
-            </Suspense>
-        </main>
+      {/* Fixed Top Navbar */}
+      <ProfileNotify />
 
-        <MobileBottomNav />
+      {/* Main Content */}
+      <main className="pt-17.5 pb-20 lg:pb-0">
+        <Suspense fallback={<PageSkeleton />}>
+          <Outlet />
+        </Suspense>
+      </main>
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav />
     </div>
-  )
-}
+  );
+};
 
-export default DashboardLayout
+export default DashboardLayout;
