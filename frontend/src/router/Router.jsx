@@ -10,7 +10,7 @@ import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import AuthLayout from "../layouts/AuthLayout";
 import TermsAndConditions from "../pages/LegalPages/Terms&Conditions";
 import PrivacyPolicy from "../pages/LegalPages/Privacy_Policy";
-import Dashboard from "../pages/Dashboard/Dashboard";
+import Dashboard from "../pages/ProtectedPages/Dashboard";
 import NavigationLayout from "../layouts/NavigationLayout";
 import CookiePolicy from "../pages/LegalPages/CookiePolicy";
 import ContactUs from "../pages/LegalPages/ContactUs";
@@ -20,6 +20,9 @@ import DashboardLayout from "../layouts/DashboardLayout";
 import Features from "../pages/Features";
 import VerifyOTP from "../pages/AuthPages/Verify-otp";
 import ResetPassword from "../pages/AuthPages/ResetPassword";
+import MyResumes from "../pages/ProtectedPages/MyResumes";
+import MyProfile from "../pages/ProtectedPages/Profile";
+import Settings from "../pages/ProtectedPages/Settings";
 const ForgotPassword = lazy(() => import("../pages/AuthPages/ForgetPassword"));
 
 const LandingPage = lazy(() => import("../pages/LandingPage"));
@@ -57,6 +60,9 @@ const router = createBrowserRouter(
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="dashboard" element={<Dashboard />} />
+          <Route path="resumes" element={<MyResumes />}/>
+          <Route path="profile" element={<MyProfile />}/>
+          <Route path="settings" element={<Settings />}/>
         </Route>
       </Route>
     </Route>,
