@@ -2,11 +2,20 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FiArrowRight, FiEye, FiFileText } from "react-icons/fi";
 import ENV from "../../config/env";
+import DocViewer, { DocViewerRenderers } from "@cyntler/react-doc-viewer";
 
 const Templates = () => {
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const extension = template.fileUrl
+    .split("?")[0]
+    .split(".")
+    .pop()
+    .toLowerCase();
+
+  const isPdf = extension === "pdf";
+  const isDocx = extension === "docx";
 
   useEffect(() => {
     const fetchTemplates = async () => {
@@ -117,19 +126,32 @@ const Templates = () => {
               {/* ================= PREVIEW ================= */}
 
               <div className="relative h-107.5 overflow-hidden bg-gray-100">
-                <iframe
-                  loading="lazy"
-                  src={`${template.fileUrl}#toolbar=0&navpanes=0&scrollbar=0`}
-                  title={template.name}
-                  className="pointer-events-none h-full w-full origin-top scale-[1.01] transition-transform duration-500 group-hover:scale-[1.035]"
-                />
+                {isPdf && (
+                  <iframe
+                    src={template.fileUrl}
+                    title={template.name}
+                    className="h-full w-full border-0"
+                  />
+                )}
+
+                {isDocx && (
+                  <DocViewer
+                    documents={[
+                      {
+                        uri: template.fileUrl,
+                        fileType: "docx",
+                        fileName: template.name,
+                      },
+                    ]}
+                    pluginRenderers={DocViewerRenderers}
+                    style={{ height: "100%", width: "100%" }}
+                  />
+                )}
 
                 {/* Gradient Overlay */}
-
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
                 {/* Preview Button */}
-
                 <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-all duration-300 group-hover:bg-black/20">
                   <a
                     href={template.fileUrl}
