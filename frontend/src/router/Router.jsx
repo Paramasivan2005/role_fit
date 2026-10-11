@@ -23,6 +23,7 @@ import ResetPassword from "../pages/AuthPages/ResetPassword";
 import MyResumes from "../pages/ProtectedPages/MyResumes";
 import MyProfile from "../pages/ProtectedPages/Profile";
 import Settings from "../pages/ProtectedPages/Settings";
+import AIAnalyzer from "../pages/ProtectedPages/AiAnalyzer";
 const ForgotPassword = lazy(() => import("../pages/AuthPages/ForgetPassword"));
 
 const LandingPage = lazy(() => import("../pages/LandingPage"));
@@ -63,6 +64,7 @@ const router = createBrowserRouter(
           <Route path="resumes" element={<MyResumes />}/>
           <Route path="profile" element={<MyProfile />}/>
           <Route path="settings" element={<Settings />}/>
+          <Route path="ai-analyzer" element={<AIAnalyzer />}/>
         </Route>
       </Route>
     </Route>,
