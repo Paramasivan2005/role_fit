@@ -43,11 +43,11 @@ const AuthSidebar = () => {
       path: "/resumes",
       icon: FileText,
     },
-    {
-      name: "Find Jobs",
-      path: "/find-jobs",
-      icon: Search,
-    },
+    // {
+    //   name: "Find Jobs",
+    //   path: "/find-jobs",
+    //   icon: Search,
+    // },
     {
       name: "AI Analyzer",
       path: "/ai-analyzer",
