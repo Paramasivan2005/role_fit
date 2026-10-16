@@ -1,48 +1,31 @@
-import React, { useRef, useState } from "react";
-
+import React, { useRef, useState, useEffect } from "react";
 import axios from "axios";
-
 import ENV from "../../config/env";
-
 import {
   Sparkles,
   UploadCloud,
+  ShieldCheck,
   FileText,
   X,
   CheckCircle2,
   Target,
   Lightbulb,
-  ChartNoAxesColumnIncreasing,
   LoaderCircle,
-  ClipboardList,
-  ShieldCheck,
 } from "lucide-react";
 
 const AIAnalyzer = () => {
   const fileInputRef = useRef(null);
-
   const [resume, setResume] = useState(null);
-
   const [jobDescription, setJobDescription] = useState("");
-
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-
   const [error, setError] = useState("");
-
   const [analysis, setAnalysis] = useState(null);
-
   const [resumePreviewUrl, setResumePreviewUrl] = useState(null);
-
   const [activeImprovementIndex, setActiveImprovementIndex] = useState(null);
-
   const [editedSuggestion, setEditedSuggestion] = useState("");
-
   const [appliedSuggestions, setAppliedSuggestions] = useState([]);
-
   const [updatedResume, setUpdatedResume] = useState(null);
-
   const [updatedAnalysis, setUpdatedAnalysis] = useState(null);
-
   const [isApplying, setIsApplying] = useState(false);
 
   const openImprovementEditor = (item, index) => {
@@ -56,51 +39,81 @@ const AIAnalyzer = () => {
     );
   };
 
+  useEffect(() => {
+    if (!resume) return;
+
+    const handleBeforeUnload = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [resume]);
+
   const handleApplyImprovements = async (selectedImprovements) => {
     if (!resume || !jobDescription.trim()) {
       setError("Upload a resume and enter the job description first.");
-
       return false;
     }
 
-    if (!selectedImprovements.length) {
+    if (!selectedImprovements?.length) {
       setError("Select at least one improvement to apply.");
+      return false;
+    }
 
+    // Capture the selected index before the asynchronous request.
+    const selectedIndex = activeImprovementIndex;
+
+    if (selectedIndex === null || selectedIndex < 0) {
+      setError("Please select an improvement first.");
       return false;
     }
 
     setIsApplying(true);
-
     setError("");
 
     try {
       const formData = new FormData();
+
       formData.append("resume", resume);
       formData.append("jobDescription", jobDescription.trim());
       formData.append("improvements", JSON.stringify(selectedImprovements));
 
+      const API_URL = ENV.API_URL || "http://localhost:5000";
+
       const response = await axios.post(
-        `${ENV.API_URL}/api/ai-analyzer/apply-improvements`,
-
+        `${API_URL}/api/ai-analyzer/apply-improvements`,
         formData,
-
-        { withCredentials: true },
+        {
+          withCredentials: true,
+        },
       );
 
-      if (!response.data?.success || !response.data?.data?.fileBase64) {
-        throw new Error("The server did not return the updated resume.");
+      if (
+        !response.data?.success ||
+        !response.data?.data?.fileBase64 ||
+        !response.data?.data?.fileName
+      ) {
+        throw new Error(
+          response.data?.message ||
+            "The server did not return the updated resume.",
+        );
       }
 
       const result = response.data.data;
 
+      // Store the updated resume for downloading.
       setUpdatedResume({
         fileName: result.fileName,
         fileBase64: result.fileBase64,
       });
 
-      // Convert the returned Base64 into a DOCX File
+      // Convert Base64 to a DOCX File for subsequent edits.
       const binary = atob(result.fileBase64);
-
       const bytes = new Uint8Array(binary.length);
 
       for (let i = 0; i < binary.length; i++) {
@@ -115,20 +128,20 @@ const AIAnalyzer = () => {
         type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       });
 
-      // Use the updated file for the next improvement
+      // Use the updated document for the next improvement.
       setResume(updatedFile);
 
-      setUpdatedAnalysis(result.analysis);
-      setAnalysis(result.analysis);
+      // Do not replace the original analysis.
+      // The backend currently returns the file, not a new analysis.
+      setUpdatedAnalysis(null);
 
+      // Mark only the selected suggestion as reviewed.
       setAppliedSuggestions((previous) => {
         const updated = [...previous];
-
-        updated[activeImprovementIndex] =
-          selectedImprovements[0].replacementText;
-
+        updated[selectedIndex] = selectedImprovements[0].replacementText;
         return updated;
       });
+      // Close the editor after successful application.
       setActiveImprovementIndex(null);
       setEditedSuggestion("");
       return true;
@@ -136,7 +149,6 @@ const AIAnalyzer = () => {
       console.error("Apply error message:", err.message);
       console.error("HTTP status:", err.response?.status);
       console.error("Backend error response:", err.response?.data);
-      console.error("Full error:", err);
 
       setError(
         err.response?.data?.message ||
@@ -151,60 +163,63 @@ const AIAnalyzer = () => {
   };
 
   const applyImprovement = async () => {
-    console.log("Apply to Resume clicked");
-    console.log("Active index:", activeImprovementIndex);
-    console.log("Edited text:", editedSuggestion);
-    console.log("Resume:", resume?.name);
-    console.log("Job description:", jobDescription);
+    setError("");
 
+    // Validate selected improvement
     if (activeImprovementIndex === null) {
-      console.error("No improvement selected");
       setError("Please select an improvement first.");
       return;
     }
 
-    if (!editedSuggestion.trim()) {
-      console.error("Edited suggestion is empty");
+    // Validate edited text
+    const replacementText = editedSuggestion.trim();
+
+    if (!replacementText) {
       setError("Please enter your improved resume text.");
       return;
     }
 
+    // Validate resume
     if (!resume) {
-      console.error("Resume is missing");
       setError("Please upload your resume first.");
       return;
     }
 
+    // DOCX-only support
     if (!resume.name.toLowerCase().endsWith(".docx")) {
       setError("Applying improvements currently supports DOCX files only.");
       return;
     }
 
-    const item = analysis?.improvements?.[activeImprovementIndex];
+    // Get selected improvement
+    const improvement = analysis?.improvements?.[activeImprovementIndex];
 
-    console.log("Selected improvement:", item);
-
-    if (!item?.originalText) {
-      console.error("originalText is missing", item);
+    if (!improvement?.originalText?.trim()) {
       setError(
-        "The AI response is missing originalText. Check the backend AI response.",
+        "The AI response is missing originalText. Please analyze your resume again.",
       );
       return;
     }
 
     const selectedImprovement = {
-      originalText: item.originalText,
-      replacementText: editedSuggestion.trim(),
+      originalText: improvement.originalText,
+      replacementText,
     };
-
-    console.log("Sending improvement:", selectedImprovement);
 
     try {
       const result = await handleApplyImprovements([selectedImprovement]);
 
-      console.log("Apply result:", result);
+      if (!result) {
+        setError("Failed to apply the improvement. Please try again.");
+      }
     } catch (error) {
-      console.error("Apply handler failed:", error);
+      console.error("Failed to apply resume improvement:", error);
+
+      setError(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Unable to apply the improvement. Please try again.",
+      );
     }
   };
 
@@ -213,6 +228,12 @@ const AIAnalyzer = () => {
   const MAX_JD_LENGTH = 5000;
 
   const handleFileChange = (event) => {
+    // Do not allow another file while one is already selected.
+    if (resume) {
+      event.target.value = "";
+      return;
+    }
+
     const file = event.target.files?.[0];
 
     if (!file) return;
@@ -223,21 +244,29 @@ const AIAnalyzer = () => {
 
     if (!allowedExtensions.test(file.name)) {
       setError("Please upload a PDF or DOCX file.");
-
       event.target.value = "";
-
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
       setError("File size must be 5 MB or smaller.");
-
       event.target.value = "";
-
       return;
     }
+
     setAnalysis(null);
+    setUpdatedResume(null);
+    setUpdatedAnalysis(null);
+    setAppliedSuggestions([]);
+    setActiveImprovementIndex(null);
+    setEditedSuggestion("");
+
     setResume(file);
+
+    if (resumePreviewUrl) {
+      URL.revokeObjectURL(resumePreviewUrl);
+    }
+
     const previewUrl = URL.createObjectURL(file);
     setResumePreviewUrl(previewUrl);
   };
@@ -246,9 +275,16 @@ const AIAnalyzer = () => {
     if (resumePreviewUrl) {
       URL.revokeObjectURL(resumePreviewUrl);
     }
+
     setResume(null);
     setResumePreviewUrl(null);
     setAnalysis(null);
+    setUpdatedResume(null);
+    setUpdatedAnalysis(null);
+    setAppliedSuggestions([]);
+    setActiveImprovementIndex(null);
+    setEditedSuggestion("");
+    setError("");
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -257,24 +293,19 @@ const AIAnalyzer = () => {
 
   const handleAnalyze = async () => {
     setError("");
-
     setAnalysis(null);
-
     if (!resume) {
       setError("Please upload your resume first.");
-
       return;
     }
 
     if (!jobDescription.trim()) {
       setError("Please paste the job description.");
-
       return;
     }
 
     if (jobDescription.trim().length > MAX_JD_LENGTH) {
       setError("Job description cannot exceed 5000 characters.");
-
       return;
     }
 
@@ -285,12 +316,9 @@ const AIAnalyzer = () => {
 
     try {
       const API_URL = ENV.API_URL || "http://localhost:5000";
-
       const response = await axios.post(
         `${API_URL}/api/ai-analyzer/analyze-resume`,
-
         formData,
-
         {
           withCredentials: true,
         },
@@ -306,7 +334,6 @@ const AIAnalyzer = () => {
       setAnalysis(response.data.data);
     } catch (error) {
       console.error("Resume analysis failed:", error);
-
       setError(
         error.response?.data?.message ||
           error.message ||
@@ -316,49 +343,6 @@ const AIAnalyzer = () => {
       setIsAnalyzing(false);
     }
   };
-
-  // const features = [
-  //   {
-  //     icon: ChartNoAxesColumnIncreasing,
-
-  //     title: "ATS Score",
-
-  //     description: "See how well your resume matches the job.",
-
-  //     color: "bg-emerald-100 text-emerald-600",
-  //   },
-
-  //   {
-  //     icon: Target,
-
-  //     title: "Keyword Match",
-
-  //     description: "Find important keywords from the job description.",
-
-  //     color: "bg-indigo-100 text-indigo-600",
-  //   },
-
-  //   {
-  //     icon: Lightbulb,
-
-  //     title: "Missing Skills",
-
-  //     description: "Discover skills you might be missing.",
-
-  //     color: "bg-orange-100 text-orange-600",
-  //   },
-
-  //   {
-  //     icon: ClipboardList,
-
-  //     title: "Improvement Suggestions",
-
-  //     description: "Get actionable tips to make your resume stronger.",
-
-  //     color: "bg-pink-100 text-pink-600",
-  //   },
-  // ];
-
   return (
     <div className="md:ml-18 lg:ml-64 min-h-screen bg-slate-50/70 px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
