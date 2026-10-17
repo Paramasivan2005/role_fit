@@ -1,18 +1,33 @@
+import { randomUUID } from "node:crypto";
+import {
+    analyzeResume,
+    generateImprovedResume,
+} from "../services/aiAnalyzer.service.js";
+
 import { extractResumeText } from "../utils/resumeParser.js";
-import { analyzeResume } from "../services/aiAnalyzer.service.js";
-import logger from "../config/logger.js";
 import { applyDocxImprovements } from "../utils/applyDocxImprovements.js";
-import { generateImprovedResume } from "../services/aiAnalyzer.service.js";
 import { generateImprovedPdf } from "../utils/generateImprovedPdf.js";
 import { generateImprovedDocx } from "../utils/generateImprovedDocx.js";
+
+import logger from "../config/logger.js";
+import prisma from "../config/prisma.js";
+import supabase from "../config/supabase.js";
+
+const STORAGE_BUCKET = "user-resumes";
+
+const DOCX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+
+// --------------------------------------------------
+// 1. Analyze Resume
+// --------------------------------------------------
 
 export const analyzeResumeController = async (req, res) => {
     try {
         const { jobDescription } = req.body;
-
         const resumeFile = req.file;
 
-        // validate the uploaded resume
+        // Validate the uploaded resume.
         if (!resumeFile) {
             return res.status(400).json({
                 success: false,
@@ -20,8 +35,11 @@ export const analyzeResumeController = async (req, res) => {
             });
         }
 
-        // validate the job description
-        if (typeof jobDescription !== "string" || !jobDescription.trim()) {
+        // Validate the job description.
+        if (
+            typeof jobDescription !== "string" ||
+            !jobDescription.trim()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Please provide a job description.",
@@ -31,14 +49,14 @@ export const analyzeResumeController = async (req, res) => {
         if (jobDescription.length > 5000) {
             return res.status(400).json({
                 success: false,
-                message: "job description cannot exceed 5000 characters.",
+                message: "Job description cannot exceed 5000 characters.",
             });
         }
 
-        // extract the text from the uploaded pdf or docx
+        // Extract text from the uploaded PDF or DOCX.
         const resumeText = await extractResumeText(resumeFile);
 
-        // analyze the resume using the gemini
+        // Analyze the resume using Gemini.
         const analysis = await analyzeResume(
             resumeText,
             jobDescription.trim()
@@ -59,7 +77,6 @@ export const analyzeResumeController = async (req, res) => {
             stack: error.stack,
         });
 
-        // File parsing errors are handled separately from AI failures
         const clientErrors = [
             "Resume file is required.",
             "Resume file must be 5 MB or smaller.",
@@ -79,9 +96,12 @@ export const analyzeResumeController = async (req, res) => {
             message: "Unable to analyze your resume. Please try again.",
         });
     }
-}
+};
 
 
+// --------------------------------------------------
+// 2. Apply Selected Improvements to a DOCX
+// --------------------------------------------------
 
 export const applyResumeImprovementsController = async (req, res) => {
     try {
@@ -98,7 +118,8 @@ export const applyResumeImprovementsController = async (req, res) => {
         if (!resumeFile.originalname.toLowerCase().endsWith(".docx")) {
             return res.status(400).json({
                 success: false,
-                message: "Only DOCX resumes are supported for applying improvements.",
+                message:
+                    "Only DOCX resumes are supported for applying improvements.",
             });
         }
 
@@ -109,7 +130,8 @@ export const applyResumeImprovementsController = async (req, res) => {
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Please provide a valid job description (maximum 5000 characters).",
+                message:
+                    "Please provide a valid job description (maximum 5000 characters).",
             });
         }
 
@@ -142,6 +164,7 @@ export const applyResumeImprovementsController = async (req, res) => {
         );
 
         const baseName = resumeFile.originalname.replace(/\.docx$/i, "");
+        const outputFileName = `${baseName}-improved.docx`;
 
         logger.info("Resume improvements applied successfully", {
             fileName: resumeFile.originalname,
@@ -153,7 +176,7 @@ export const applyResumeImprovementsController = async (req, res) => {
             success: true,
             message: "Resume improvements applied successfully.",
             data: {
-                fileName: `${baseName}-improved.docx`,
+                fileName: outputFileName,
                 fileBase64: updatedBuffer.toString("base64"),
             },
         });
@@ -173,10 +196,44 @@ export const applyResumeImprovementsController = async (req, res) => {
 };
 
 
+// --------------------------------------------------
+// 3. Generate, Upload, and Save Improved Resume
+// --------------------------------------------------
+
 export const generateImprovedResumeController = async (req, res) => {
+    let uploadedStoragePath = null;
+
     try {
         const resumeFile = req.file;
-        const { jobDescription, format, improvements: rawImprovements } = req.body;
+        const {
+            jobDescription,
+            format,
+            improvements: rawImprovements,
+            atsScore: rawAtsScore,
+        } = req.body;
+
+        const parsedAtsScore = Number(rawAtsScore);
+
+        if (
+            rawAtsScore === undefined ||
+            rawAtsScore === "" ||
+            !Number.isInteger(parsedAtsScore) ||
+            parsedAtsScore < 0 ||
+            parsedAtsScore > 100
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "A valid ATS score between 0 and 100 is required.",
+            });
+        }
+
+        // Authentication middleware must set req.user.
+        if (!req.user?.id) {
+            return res.status(401).json({
+                success: false,
+                message: "Please log in to save your generated resume.",
+            });
+        }
 
         // Validate the uploaded resume.
         if (!resumeFile) {
@@ -186,9 +243,12 @@ export const generateImprovedResumeController = async (req, res) => {
             });
         }
 
-        const fileName = resumeFile.originalname.toLowerCase();
+        const originalFileName = resumeFile.originalname.toLowerCase();
 
-        if (!fileName.endsWith(".pdf") && !fileName.endsWith(".docx")) {
+        if (
+            !originalFileName.endsWith(".pdf") &&
+            !originalFileName.endsWith(".docx")
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Only PDF and DOCX resumes are supported.",
@@ -203,6 +263,7 @@ export const generateImprovedResumeController = async (req, res) => {
             });
         }
 
+        // Validate the job description.
         if (
             typeof jobDescription !== "string" ||
             !jobDescription.trim() ||
@@ -210,7 +271,8 @@ export const generateImprovedResumeController = async (req, res) => {
         ) {
             return res.status(400).json({
                 success: false,
-                message: "Please provide a valid job description (maximum 5000 characters).",
+                message:
+                    "Please provide a valid job description (maximum 5000 characters).",
             });
         }
 
@@ -245,7 +307,7 @@ export const generateImprovedResumeController = async (req, res) => {
             improvements
         );
 
-        // Export the generated resume in the selected format.
+        // Generate the file in the requested format.
         const updatedBuffer =
             format === "pdf"
                 ? await generateImprovedPdf(improvedResumeText)
@@ -257,16 +319,87 @@ export const generateImprovedResumeController = async (req, res) => {
 
         const outputFileName = `${baseName}-improved.${format}`;
 
-        logger.info("Improved resume generated successfully", {
-            originalFileName: resumeFile.originalname,
+        // Create a safe, unique path for this user's generated resume.
+        const safeFileName = outputFileName.replace(
+            /[^a-zA-Z0-9._-]/g,
+            "_"
+        );
+
+        const storagePath = `${req.user.id}/${randomUUID()}-${safeFileName}`;
+
+        const contentType =
+            format === "pdf" ? "application/pdf" : DOCX_CONTENT_TYPE;
+
+        // Upload the generated file to Supabase Storage.
+        const { error: uploadError } = await supabase.storage
+            .from(STORAGE_BUCKET)
+            .upload(storagePath, updatedBuffer, {
+                contentType,
+                upsert: false,
+            });
+
+        if (uploadError) {
+            logger.error("Generated resume upload failed", {
+                message: uploadError.message,
+                userId: req.user.id,
+            });
+
+            throw new Error(
+                "Unable to upload your generated resume. Please try again."
+            );
+        }
+
+        uploadedStoragePath = storagePath;
+
+        // Save the resume metadata in Neon through Prisma.
+        // editedUrl stores the Supabase storage path, not a public URL.
+        let savedResume;
+
+        try {
+            savedResume = await prisma.resume.create({
+                data: {
+                    userId: req.user.id,
+                    title: outputFileName.replace(/\.(pdf|docx)$/i, ""),
+                    fileName: outputFileName,
+                    format,
+                    editedUrl: storagePath,
+                    jobDescription: jobDescription.trim(),
+                    atsScore: parsedAtsScore,
+                },
+            });
+        } catch (databaseError) {
+            // Remove the uploaded file if the database insert fails.
+            const { error: cleanupError } = await supabase.storage
+                .from(STORAGE_BUCKET)
+                .remove([storagePath]);
+
+            if (cleanupError) {
+                logger.error("Generated resume cleanup failed", {
+                    message: cleanupError.message,
+                    storagePath,
+                });
+            } else {
+                uploadedStoragePath = null;
+            }
+
+            throw databaseError;
+        }
+
+        logger.info("Improved resume generated and saved successfully", {
+            userId: req.user.id,
+            resumeId: savedResume.id,
             outputFileName,
             format,
         });
 
+        // Keep the existing Base64 response so the frontend download
+        // continues working, and include the saved resume's ID.
         return res.status(200).json({
             success: true,
-            message: "Improved resume generated successfully.",
+            message: "Improved resume generated and saved successfully.",
             data: {
+                resumeId: savedResume.id,
+                savedToCloud: true,
                 fileName: outputFileName,
                 format,
                 fileBase64: updatedBuffer.toString("base64"),
@@ -276,11 +409,28 @@ export const generateImprovedResumeController = async (req, res) => {
         logger.error("Improved resume generation failed", {
             message: error.message,
             stack: error.stack,
+            userId: req.user?.id,
         });
+
+        // Best-effort cleanup for failures after uploading.
+        if (uploadedStoragePath) {
+            const { error: cleanupError } = await supabase.storage
+                .from(STORAGE_BUCKET)
+                .remove([uploadedStoragePath]);
+
+            if (cleanupError) {
+                logger.error("Generated resume cleanup failed", {
+                    message: cleanupError.message,
+                    storagePath: uploadedStoragePath,
+                });
+            }
+        }
 
         return res.status(500).json({
             success: false,
-            message: error.message || "Unable to generate the improved resume.",
+            message:
+                error.message ||
+                "Unable to generate the improved resume.",
         });
     }
 };

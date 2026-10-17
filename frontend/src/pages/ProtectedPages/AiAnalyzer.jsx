@@ -428,6 +428,7 @@ const AIAnalyzer = () => {
       formData.append("resume", resume);
       formData.append("jobDescription", jobDescription.trim());
       formData.append("format", format);
+      formData.append("atsScore", String(analysis.atsScore));
 
       // Send only improvements that the user has applied.
       const approvedImprovements = appliedSuggestions
@@ -1324,122 +1325,103 @@ const AIAnalyzer = () => {
           </section>
         )}
 
-        {analysis && (
-          <section className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex items-start gap-3">
-              <div className="rounded-xl bg-indigo-100 p-3 text-indigo-600">
-                <Sparkles size={23} />
-              </div>
-
+        {hasAppliedChanges && updatedResume && (
+          <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
-                  Generate Improved Resume
+                  Resume Updated Successfully
                 </h3>
 
-                <p className="mt-1 text-sm leading-6 text-slate-500">
-                  Generate a complete, ATS-friendly resume using your uploaded
-                  resume, job description, and applied improvements. Choose your
-                  preferred download format.
+                <p className="mt-1 text-sm text-slate-500">
+                  Your updated ATS score is{" "}
+                  {updatedAnalysis?.atsScore ?? analysis?.atsScore}/100.
+                  Download your updated resume or generate a fresh copy.
                 </p>
               </div>
+
+              {/* <button
+                type="button"
+                onClick={() => {
+                  const binary = atob(updatedResume.fileBase64);
+                  const bytes = new Uint8Array(binary.length);
+
+                  for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                  }
+
+                  const blob = new Blob([bytes], {
+                    type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                  });
+
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+
+                  link.href = url;
+                  link.download = updatedResume.fileName;
+                  document.body.appendChild(link);
+                  link.click();
+                  link.remove();
+
+                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white transition hover:bg-emerald-700"
+              >
+                <FileText size={18} />
+                Download Updated DOCX
+              </button> */}
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => handleGenerateImprovedResume("pdf")}
-                disabled={Boolean(generatingFormat)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {generatingFormat === "pdf" ? (
-                  <>
-                    <LoaderCircle size={18} className="animate-spin" />
-                    Generating PDF...
-                  </>
-                ) : (
-                  <>
-                    <FileText size={18} />
-                    Generate & Download PDF
-                  </>
-                )}
-              </button>
+            <div className="mt-5 border-t border-slate-100 pt-5">
+              <h4 className="mb-3 font-semibold text-slate-800">
+                Generate Resume
+              </h4>
 
-              <button
-                type="button"
-                onClick={() => handleGenerateImprovedResume("docx")}
-                disabled={Boolean(generatingFormat)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-5 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {generatingFormat === "docx" ? (
-                  <>
-                    <LoaderCircle size={18} className="animate-spin" />
-                    Generating DOCX...
-                  </>
-                ) : (
-                  <>
-                    <FileText size={18} />
-                    Generate & Download DOCX
-                  </>
-                )}
-              </button>
-            </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => handleGenerateImprovedResume("pdf")}
+                  disabled={Boolean(generatingFormat)}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {generatingFormat === "pdf" ? (
+                    <>
+                      <LoaderCircle size={18} className="animate-spin" />
+                      Generating PDF...
+                    </>
+                  ) : (
+                    <>
+                      <FileText size={18} />
+                      Generate & Download PDF
+                    </>
+                  )}
+                </button>
 
-            <p className="mt-3 text-xs leading-5 text-slate-500">
-              The generated resume uses a new, clean single-column layout.
-              Review the content before submitting it to an employer.
-            </p>
-          </section>
-        )}
+                <button
+                  type="button"
+                  onClick={() => handleGenerateImprovedResume("docx")}
+                  disabled={Boolean(generatingFormat)}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-5 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {generatingFormat === "docx" ? (
+                    <>
+                      <LoaderCircle size={18} className="animate-spin" />
+                      Generating DOCX...
+                    </>
+                  ) : (
+                    <>
+                      <FileText size={18} />
+                      Generate & Download DOCX
+                    </>
+                  )}
+                </button>
+              </div>
 
-        {hasAppliedChanges && updatedResume && (
-          <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h3 className="font-semibold text-emerald-900">
-                Resume updated successfully
-              </h3>
-
-              <p className="mt-1 text-sm text-emerald-700">
-                Your updated ATS score is{" "}
-                {updatedAnalysis?.atsScore ?? analysis?.atsScore}/100.
+              <p className="mt-3 text-xs leading-5 text-slate-500">
+                The generated resume uses a clean, single-column layout. Review
+                it before submitting it to an employer.
               </p>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                const binary = atob(updatedResume.fileBase64);
-
-                const bytes = new Uint8Array(binary.length);
-
-                for (let i = 0; i < binary.length; i++) {
-                  bytes[i] = binary.charCodeAt(i);
-                }
-
-                const blob = new Blob([bytes], {
-                  type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                });
-
-                const url = URL.createObjectURL(blob);
-
-                const link = document.createElement("a");
-
-                link.href = url;
-
-                link.download = updatedResume.fileName;
-
-                document.body.appendChild(link);
-
-                link.click();
-
-                link.remove();
-
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-              }}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700"
-            >
-              <FileText size={18} />
-              Download Updated Resume
-            </button>
           </div>
         )}
       </div>

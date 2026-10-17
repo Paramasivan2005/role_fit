@@ -106,6 +106,7 @@ model Resume {
   originalUrl    String?
   editedUrl      String?
   fileName       String?
+  format         String?  // "pdf" or "docx"
   jobDescription String?  @db.Text
   atsScore       Int?
   createdAt      DateTime @default(now())
