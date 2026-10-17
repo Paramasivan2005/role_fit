@@ -1,11 +1,12 @@
 import { Router } from "express";
 import { uploadResume } from "../middleware/resumeUpload.middleware.js";
+import requireAuth from "../middleware/requireAuth.js";
 import { analyzeResumeController, applyResumeImprovementsController, generateImprovedResumeController } from "../controllers/aiAnalyzer.controller.js";
 
 const router = Router();
 
 router.post("/analyze-resume", uploadResume, analyzeResumeController);
 router.post("/apply-improvements", uploadResume, applyResumeImprovementsController);
-router.post("/generate-improved-resume", uploadResume, generateImprovedResumeController);
+router.post("/generate-improved-resume", requireAuth, uploadResume, generateImprovedResumeController);
 
 export default router;
