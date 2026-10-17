@@ -2,6 +2,9 @@ import { extractResumeText } from "../utils/resumeParser.js";
 import { analyzeResume } from "../services/aiAnalyzer.service.js";
 import logger from "../config/logger.js";
 import { applyDocxImprovements } from "../utils/applyDocxImprovements.js";
+import { generateImprovedResume } from "../services/aiAnalyzer.service.js";
+import { generateImprovedPdf } from "../utils/generateImprovedPdf.js";
+import { generateImprovedDocx } from "../utils/generateImprovedDocx.js";
 
 export const analyzeResumeController = async (req, res) => {
     try {
@@ -165,6 +168,119 @@ export const applyResumeImprovementsController = async (req, res) => {
             message:
                 error.message ||
                 "Unable to apply improvements. Please try again.",
+        });
+    }
+};
+
+
+export const generateImprovedResumeController = async (req, res) => {
+    try {
+        const resumeFile = req.file;
+        const { jobDescription, format, improvements: rawImprovements } = req.body;
+
+        // Validate the uploaded resume.
+        if (!resumeFile) {
+            return res.status(400).json({
+                success: false,
+                message: "Please upload your resume.",
+            });
+        }
+
+        const fileName = resumeFile.originalname.toLowerCase();
+
+        if (!fileName.endsWith(".pdf") && !fileName.endsWith(".docx")) {
+            return res.status(400).json({
+                success: false,
+                message: "Only PDF and DOCX resumes are supported.",
+            });
+        }
+
+        // Validate the requested download format.
+        if (!["pdf", "docx"].includes(format)) {
+            return res.status(400).json({
+                success: false,
+                message: "Choose PDF or DOCX as the download format.",
+            });
+        }
+
+        if (
+            typeof jobDescription !== "string" ||
+            !jobDescription.trim() ||
+            jobDescription.length > 5000
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid job description (maximum 5000 characters).",
+            });
+        }
+
+        // Parse selected improvements if provided.
+        let improvements = [];
+
+        if (rawImprovements) {
+            try {
+                improvements = JSON.parse(rawImprovements);
+            } catch {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid improvements data.",
+                });
+            }
+
+            if (!Array.isArray(improvements)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Improvements must be an array.",
+                });
+            }
+        }
+
+        // Extract the original resume text.
+        const resumeText = await extractResumeText(resumeFile);
+
+        // Generate the complete improved resume with Gemini.
+        const improvedResumeText = await generateImprovedResume(
+            resumeText,
+            jobDescription.trim(),
+            improvements
+        );
+
+        // Export the generated resume in the selected format.
+        const updatedBuffer =
+            format === "pdf"
+                ? await generateImprovedPdf(improvedResumeText)
+                : await generateImprovedDocx(improvedResumeText);
+
+        const baseName = resumeFile.originalname
+            .replace(/\.(pdf|docx)$/i, "")
+            .replace(/-improved$/i, "");
+
+        const outputFileName = `${baseName}-improved.${format}`;
+
+        logger.info("Improved resume generated successfully", {
+            originalFileName: resumeFile.originalname,
+            outputFileName,
+            format,
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Improved resume generated successfully.",
+            data: {
+                fileName: outputFileName,
+                format,
+                fileBase64: updatedBuffer.toString("base64"),
+            },
+        });
+    } catch (error) {
+        logger.error("Improved resume generation failed", {
+            message: error.message,
+            stack: error.stack,
+        });
+
+        return res.status(500).json({
+            success: false,
+            message: error.message || "Unable to generate the improved resume.",
         });
     }
 };
