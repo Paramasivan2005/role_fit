@@ -1,4 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
+import mammoth from "mammoth";
+import DOMPurify from "dompurify";
 import axios from "axios";
 import ENV from "../../config/env";
 import {
@@ -15,6 +17,8 @@ import {
 
 const AIAnalyzer = () => {
   const fileInputRef = useRef(null);
+  const analysisResultRef = useRef(null);
+
   const [resume, setResume] = useState(null);
   const [jobDescription, setJobDescription] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -27,6 +31,11 @@ const AIAnalyzer = () => {
   const [updatedResume, setUpdatedResume] = useState(null);
   const [updatedAnalysis, setUpdatedAnalysis] = useState(null);
   const [isApplying, setIsApplying] = useState(false);
+  const [generatingFormat, setGeneratingFormat] = useState(null);
+  const [hasAppliedChanges, setHasAppliedChanges] = useState(false);
+  const [docxHtml, setDocxHtml] = useState("");
+  const [docxLoading, setDocxLoading] = useState(false);
+  const [docxError, setDocxError] = useState("");
 
   const openImprovementEditor = (item, index) => {
     setActiveImprovementIndex(index);
@@ -40,17 +49,56 @@ const AIAnalyzer = () => {
   };
 
   useEffect(() => {
-    if (!resume) return;
+    if (analysis && !isAnalyzing && analysisResultRef.current) {
+      analysisResultRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [analysis, isAnalyzing]);
 
-    const handleBeforeUnload = (event) => {
-      event.preventDefault();
-      event.returnValue = "";
+  useEffect(() => {
+    if (!resume || !resume.name.toLowerCase().endsWith(".docx")) {
+      setDocxHtml("");
+      setDocxError("");
+      setDocxLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    const convertDocx = async () => {
+      setDocxLoading(true);
+      setDocxHtml("");
+      setDocxError("");
+
+      try {
+        const arrayBuffer = await resume.arrayBuffer();
+
+        const result = await mammoth.convertToHtml({
+          arrayBuffer,
+        });
+
+        if (!cancelled) {
+          setDocxHtml(result.value);
+        }
+      } catch (error) {
+        console.error("DOCX preview error:", error);
+
+        if (!cancelled) {
+          setDocxError("Unable to preview this DOCX file.");
+        }
+      } finally {
+        if (!cancelled) {
+          setDocxLoading(false);
+        }
+      }
     };
 
-    window.addEventListener("beforeunload", handleBeforeUnload);
+    convertDocx();
 
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
+      cancelled = true;
     };
   }, [resume]);
 
@@ -77,6 +125,8 @@ const AIAnalyzer = () => {
     setError("");
 
     try {
+      setHasAppliedChanges(false);
+      setUpdatedResume(null);
       const formData = new FormData();
 
       formData.append("resume", resume);
@@ -112,6 +162,8 @@ const AIAnalyzer = () => {
         fileBase64: result.fileBase64,
       });
 
+      setHasAppliedChanges(true);
+
       // Convert Base64 to a DOCX File for subsequent edits.
       const binary = atob(result.fileBase64);
       const bytes = new Uint8Array(binary.length);
@@ -146,6 +198,8 @@ const AIAnalyzer = () => {
       setEditedSuggestion("");
       return true;
     } catch (err) {
+      setUpdatedResume(null);
+      setHasAppliedChanges(false);
       console.error("Apply error message:", err.message);
       console.error("HTTP status:", err.response?.status);
       console.error("Backend error response:", err.response?.data);
@@ -165,13 +219,11 @@ const AIAnalyzer = () => {
   const applyImprovement = async () => {
     setError("");
 
-    // Validate selected improvement
     if (activeImprovementIndex === null) {
       setError("Please select an improvement first.");
       return;
     }
 
-    // Validate edited text
     const replacementText = editedSuggestion.trim();
 
     if (!replacementText) {
@@ -179,19 +231,11 @@ const AIAnalyzer = () => {
       return;
     }
 
-    // Validate resume
     if (!resume) {
       setError("Please upload your resume first.");
       return;
     }
 
-    // DOCX-only support
-    if (!resume.name.toLowerCase().endsWith(".docx")) {
-      setError("Applying improvements currently supports DOCX files only.");
-      return;
-    }
-
-    // Get selected improvement
     const improvement = analysis?.improvements?.[activeImprovementIndex];
 
     if (!improvement?.originalText?.trim()) {
@@ -201,26 +245,51 @@ const AIAnalyzer = () => {
       return;
     }
 
+    const selectedIndex = activeImprovementIndex;
+
     const selectedImprovement = {
       originalText: improvement.originalText,
       replacementText,
     };
 
-    try {
-      const result = await handleApplyImprovements([selectedImprovement]);
+    // PDF: save the approved suggestion for full resume generation.
+    if (resume.name.toLowerCase().endsWith(".pdf")) {
+      setAppliedSuggestions((previous) => {
+        const updated = [...previous];
+        updated[selectedIndex] = replacementText;
+        return updated;
+      });
 
-      if (!result) {
-        setError("Failed to apply the improvement. Please try again.");
-      }
-    } catch (error) {
-      console.error("Failed to apply resume improvement:", error);
+      setActiveImprovementIndex(null);
+      setEditedSuggestion("");
 
-      setError(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Unable to apply the improvement. Please try again.",
-      );
+      setError("");
+
+      return;
     }
+
+    // DOCX: keep the existing backend workflow.
+    if (resume.name.toLowerCase().endsWith(".docx")) {
+      try {
+        const result = await handleApplyImprovements([selectedImprovement]);
+
+        if (!result) {
+          setError("Failed to apply the improvement. Please try again.");
+        }
+      } catch (error) {
+        console.error("Failed to apply resume improvement:", error);
+
+        setError(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Unable to apply the improvement. Please try again.",
+        );
+      }
+
+      return;
+    }
+
+    setError("Please upload a PDF or DOCX resume.");
   };
 
   const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -343,6 +412,97 @@ const AIAnalyzer = () => {
       setIsAnalyzing(false);
     }
   };
+
+  const handleGenerateImprovedResume = async (format) => {
+    if (!resume || !analysis || !jobDescription.trim()) {
+      setError("Analyze your resume before generating an improved version.");
+      return;
+    }
+
+    setError("");
+    setGeneratingFormat(format);
+
+    try {
+      const formData = new FormData();
+
+      formData.append("resume", resume);
+      formData.append("jobDescription", jobDescription.trim());
+      formData.append("format", format);
+
+      // Send only improvements that the user has applied.
+      const approvedImprovements = appliedSuggestions
+        .map((replacementText, index) => {
+          if (!replacementText?.trim()) return null;
+
+          const originalText = analysis.improvements?.[index]?.originalText;
+
+          if (!originalText?.trim()) return null;
+
+          return {
+            originalText,
+            replacementText,
+          };
+        })
+        .filter(Boolean);
+
+      formData.append("improvements", JSON.stringify(approvedImprovements));
+
+      const API_URL = ENV.API_URL || "http://localhost:5000";
+
+      const response = await axios.post(
+        `${API_URL}/api/ai-analyzer/generate-improved-resume`,
+        formData,
+        { withCredentials: true },
+      );
+
+      const result = response.data?.data;
+
+      if (!response.data?.success || !result?.fileBase64 || !result?.fileName) {
+        throw new Error(
+          response.data?.message ||
+            "The server did not return the generated resume.",
+        );
+      }
+
+      const binary = atob(result.fileBase64);
+      const bytes = new Uint8Array(binary.length);
+
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      const mimeType =
+        format === "pdf"
+          ? "application/pdf"
+          : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+      const blob = new Blob([bytes], { type: mimeType });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = downloadUrl;
+      link.download = result.fileName;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => {
+        URL.revokeObjectURL(downloadUrl);
+      }, 1000);
+    } catch (err) {
+      console.error("Resume generation failed:", err);
+
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Unable to generate your improved resume.",
+      );
+    } finally {
+      setGeneratingFormat(null);
+    }
+  };
+
   return (
     <div className="md:ml-18 lg:ml-64 min-h-screen bg-slate-50/70 px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -501,16 +661,89 @@ const AIAnalyzer = () => {
                     title="Uploaded resume preview"
                     className="h-115 w-full bg-white"
                   />
+                ) : resume.name.toLowerCase().endsWith(".docx") ? (
+                  <div className="h-115 w-full overflow-auto bg-white p-4 sm:p-6">
+                    {docxLoading ? (
+                      <div className="flex h-full items-center justify-center">
+                        <p className="text-sm text-slate-500">
+                          Preparing resume preview...
+                        </p>
+                      </div>
+                    ) : docxError ? (
+                      <div className="flex h-full items-center justify-center">
+                        <p className="text-sm text-red-500">{docxError}</p>
+                      </div>
+                    ) : docxHtml ? (
+                      <article
+                        className="
+                                      mx-auto
+                                  min-h-280.75
+                                  w-full
+                                  max-w-198.5
+                                  bg-white
+                                  px-15
+                                  py-17.5
+                                  text-[14px]
+                                  leading-relaxed
+                                  text-slate-800
+                                  shadow-md
+                                  wrap-break-word
+
+                                  [&_h1]:mb-3
+                                  [&_h1]:mt-5
+                                  [&_h1]:text-2xl
+                                  [&_h1]:font-bold
+
+                                  [&_h2]:mb-2
+                                  [&_h2]:mt-4
+                                  [&_h2]:text-lg
+                                  [&_h2]:font-semibold
+
+                                  [&_h3]:mb-2
+                                  [&_h3]:mt-3
+                                  [&_h3]:font-semibold
+
+                                  [&_p]:mb-3
+                                  [&_ul]:mb-3
+                                  [&_ul]:list-disc
+                                  [&_ul]:pl-6
+                                  [&_ol]:mb-3
+                                  [&_ol]:list-decimal
+                                  [&_ol]:pl-6
+                                  [&_li]:mb-1
+
+                                  [&_table]:mb-4
+                                  [&_table]:w-full
+                                  [&_table]:border-collapse
+                                  [&_td]:border
+                                  [&_td]:border-slate-300
+                                  [&_td]:p-2
+                                  [&_th]:border
+                                  [&_th]:border-slate-300
+                                  [&_th]:p-2
+        "
+                        dangerouslySetInnerHTML={{
+                          __html: DOMPurify.sanitize(docxHtml),
+                        }}
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <p className="text-sm text-slate-500">
+                          No preview content available.
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <div className="px-5 py-10 text-center">
-                    <FileText size={42} className="mx-auto text-indigo-400" />
+                    <FileText size={42} className="mx-auto text-amber-400" />
 
                     <p className="mt-3 text-sm font-medium text-slate-700">
-                      DOCX preview is not available in the browser
+                      Preview unavailable
                     </p>
 
                     <p className="mt-1 text-xs text-slate-500">
-                      Your document is selected and ready for analysis.
+                      Please upload a PDF or DOCX file.
                     </p>
                   </div>
                 )}
@@ -592,7 +825,10 @@ const AIAnalyzer = () => {
         {/* Analysis Results */}
 
         {analysis && (
-          <section className="space-y-6 sm:space-y-8">
+          <section
+            ref={analysisResultRef}
+            className="scroll-mt-24 space-y-6 sm:space-y-8"
+          >
             {/* Results heading */}
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -1088,7 +1324,74 @@ const AIAnalyzer = () => {
           </section>
         )}
 
-        {updatedResume && (
+        {analysis && (
+          <section className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-indigo-100 p-3 text-indigo-600">
+                <Sparkles size={23} />
+              </div>
+
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Generate Improved Resume
+                </h3>
+
+                <p className="mt-1 text-sm leading-6 text-slate-500">
+                  Generate a complete, ATS-friendly resume using your uploaded
+                  resume, job description, and applied improvements. Choose your
+                  preferred download format.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => handleGenerateImprovedResume("pdf")}
+                disabled={Boolean(generatingFormat)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {generatingFormat === "pdf" ? (
+                  <>
+                    <LoaderCircle size={18} className="animate-spin" />
+                    Generating PDF...
+                  </>
+                ) : (
+                  <>
+                    <FileText size={18} />
+                    Generate & Download PDF
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleGenerateImprovedResume("docx")}
+                disabled={Boolean(generatingFormat)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-5 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {generatingFormat === "docx" ? (
+                  <>
+                    <LoaderCircle size={18} className="animate-spin" />
+                    Generating DOCX...
+                  </>
+                ) : (
+                  <>
+                    <FileText size={18} />
+                    Generate & Download DOCX
+                  </>
+                )}
+              </button>
+            </div>
+
+            <p className="mt-3 text-xs leading-5 text-slate-500">
+              The generated resume uses a new, clean single-column layout.
+              Review the content before submitting it to an employer.
+            </p>
+          </section>
+        )}
+
+        {hasAppliedChanges && updatedResume && (
           <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="font-semibold text-emerald-900">
