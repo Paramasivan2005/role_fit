@@ -1,18 +1,11 @@
 import { auth } from "../config/auth.js";
+import { fromNodeHeaders } from "better-auth/node";
 
 const requireAuth = async (req, res, next) => {
   try {
-    const headers = new Headers();
-
-    if (req.headers.cookie) {
-      headers.set("cookie", req.headers.cookie);
-    }
-
-    if (req.headers.authorization) {
-      headers.set("authorization", req.headers.authorization);
-    }
-
-    const session = await auth.api.getSession({ headers });
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers),
+    });
 
     if (!session?.user?.id) {
       return res.status(401).json({
