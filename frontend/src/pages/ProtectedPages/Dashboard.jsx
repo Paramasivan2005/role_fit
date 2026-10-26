@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 import { BiAnalyse } from "react-icons/bi";
 import { FaRegFileAlt } from "react-icons/fa";
@@ -13,6 +14,7 @@ import { MdOutlineMail } from "react-icons/md";
 const Dashboard = () => {
   const [latestResume, setLatestResume] = useState(null);
   const [loadingResume, setLoadingResume] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchLatestResume = async () => {
@@ -109,18 +111,22 @@ const Dashboard = () => {
     {
       icon: <LuFilePlus2 />,
       title: "Create Resume",
+      path: "/resume-builder",
     },
     {
       icon: <IoSearchOutline />,
       title: "Analyze Job",
+      path: "/analyze-job",
     },
     {
       icon: <FaRegFileAlt />,
       title: "Check ATS Score",
+      path: "/ai-analyzer",
     },
     {
       icon: <MdOutlineMail />,
       title: "Create Cover Letter",
+      path: "/cover-letter",
     },
   ];
 
@@ -324,6 +330,7 @@ const Dashboard = () => {
                 {quickActions.map((action, index) => (
                   <button
                     key={index}
+                    onClick={() => navigate(action.path)}
                     className="w-full flex items-center justify-between px-3 py-3 border border-slate-200 rounded-md hover:bg-slate-50 hover:border-slate-300 duration-200 cursor-pointer"
                   >
                     <div className="flex items-center gap-3">

@@ -8,6 +8,7 @@ import "./config/db.js";
 import logger from "./config/logger.js";
 import templateRoute from "./routes/template.Route.js"
 import emailRoute from "./routes/email.Route.js"
+import profileRoute from "./routes/profile.routes.js"
 import aiAnalyzerRoute from "./routes/aiAnalyzer.routes.js";
 
 import { toNodeHandler } from "better-auth/node";
@@ -40,6 +41,7 @@ app.use(cookieParser());
 app.use("/", templateRoute)
 app.use("/", emailRoute)
 app.use("/api/ai-analyzer", aiAnalyzerRoute);
+app.use("/api", profileRoute)
 
 const startServer = async (req, res) => {
   try {
