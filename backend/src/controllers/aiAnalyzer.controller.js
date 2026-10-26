@@ -200,11 +200,15 @@ export const applyResumeImprovementsController = async (req, res) => {
 // 3. Generate, Upload, and Save Improved Resume
 // --------------------------------------------------
 
+
+
 export const generateImprovedResumeController = async (req, res) => {
+    let uploadedOriginalStoragePath = null;
     let uploadedStoragePath = null;
 
     try {
         const resumeFile = req.file;
+
         const {
             jobDescription,
             format,
@@ -212,6 +216,7 @@ export const generateImprovedResumeController = async (req, res) => {
             atsScore: rawAtsScore,
         } = req.body;
 
+        // 1. Validate ATS score
         const parsedAtsScore = Number(rawAtsScore);
 
         if (
@@ -227,7 +232,7 @@ export const generateImprovedResumeController = async (req, res) => {
             });
         }
 
-        // Authentication middleware must set req.user.
+        // 2. Check authentication
         if (!req.user?.id) {
             return res.status(401).json({
                 success: false,
@@ -235,7 +240,7 @@ export const generateImprovedResumeController = async (req, res) => {
             });
         }
 
-        // Validate the uploaded resume.
+        // 3. Validate uploaded resume
         if (!resumeFile) {
             return res.status(400).json({
                 success: false,
@@ -243,19 +248,23 @@ export const generateImprovedResumeController = async (req, res) => {
             });
         }
 
-        const originalFileName = resumeFile.originalname.toLowerCase();
+        const originalFileName = resumeFile.originalname;
 
-        if (
-            !originalFileName.endsWith(".pdf") &&
-            !originalFileName.endsWith(".docx")
-        ) {
+        if (!/\.(pdf|docx)$/i.test(originalFileName)) {
             return res.status(400).json({
                 success: false,
                 message: "Only PDF and DOCX resumes are supported.",
             });
         }
 
-        // Validate the requested download format.
+        if (!resumeFile.buffer) {
+            return res.status(400).json({
+                success: false,
+                message: "Resume file data is missing. Check Multer memory storage.",
+            });
+        }
+
+        // 4. Validate output format
         if (!["pdf", "docx"].includes(format)) {
             return res.status(400).json({
                 success: false,
@@ -263,7 +272,7 @@ export const generateImprovedResumeController = async (req, res) => {
             });
         }
 
-        // Validate the job description.
+        // 5. Validate job description
         if (
             typeof jobDescription !== "string" ||
             !jobDescription.trim() ||
@@ -276,7 +285,7 @@ export const generateImprovedResumeController = async (req, res) => {
             });
         }
 
-        // Parse selected improvements if provided.
+        // 6. Parse selected improvements
         let improvements = [];
 
         if (rawImprovements) {
@@ -297,40 +306,93 @@ export const generateImprovedResumeController = async (req, res) => {
             }
         }
 
-        // Extract the original resume text.
+        // 7. Extract original resume text
         const resumeText = await extractResumeText(resumeFile);
 
-        // Generate the complete improved resume with Gemini.
+        // 8. Generate improved resume text
         const improvedResumeText = await generateImprovedResume(
             resumeText,
             jobDescription.trim(),
             improvements
         );
 
-        // Generate the file in the requested format.
+        // 9. Generate improved file
         const updatedBuffer =
             format === "pdf"
                 ? await generateImprovedPdf(improvedResumeText)
                 : await generateImprovedDocx(improvedResumeText);
 
-        const baseName = resumeFile.originalname
+        // 10. Prepare safe filenames
+        const baseName = originalFileName
             .replace(/\.(pdf|docx)$/i, "")
             .replace(/-improved$/i, "");
 
         const outputFileName = `${baseName}-improved.${format}`;
 
-        // Create a safe, unique path for this user's generated resume.
-        const safeFileName = outputFileName.replace(
+        const safeOriginalFileName = originalFileName.replace(
             /[^a-zA-Z0-9._-]/g,
             "_"
         );
 
-        const storagePath = `${req.user.id}/${randomUUID()}-${safeFileName}`;
+        const safeOutputFileName = outputFileName.replace(
+            /[^a-zA-Z0-9._-]/g,
+            "_"
+        );
+
+        // 11. Create unique paths for this user
+        const originalStoragePath =
+            `${req.user.id}/${randomUUID()}-original-${safeOriginalFileName}`;
+
+        const storagePath =
+            `${req.user.id}/${randomUUID()}-${safeOutputFileName}`;
+
+        const originalContentType =
+            /\.pdf$/i.test(originalFileName)
+                ? "application/pdf"
+                : DOCX_CONTENT_TYPE;
 
         const contentType =
-            format === "pdf" ? "application/pdf" : DOCX_CONTENT_TYPE;
+            format === "pdf"
+                ? "application/pdf"
+                : DOCX_CONTENT_TYPE;
 
-        // Upload the generated file to Supabase Storage.
+        // 12. Upload ORIGINAL resume first
+        const { error: originalUploadError } = await supabase.storage
+            .from(STORAGE_BUCKET)
+            .upload(originalStoragePath, resumeFile.buffer, {
+                contentType: originalContentType,
+                upsert: false,
+            });
+
+        if (originalUploadError) {
+            throw new Error(
+                `Original resume upload failed: ${originalUploadError.message}`
+            );
+        }
+
+        uploadedOriginalStoragePath = originalStoragePath;
+
+        // 13. Generate signed URL AFTER uploading the original
+        // URL expiry: one year (in seconds)
+        const { data: originalUrlData, error: originalUrlError } =
+            await supabase.storage
+                .from(STORAGE_BUCKET)
+                .createSignedUrl(
+                    originalStoragePath,
+                    60 * 60 * 24 * 365
+                );
+
+        if (originalUrlError || !originalUrlData?.signedUrl) {
+            throw new Error(
+                `Unable to generate original resume URL: ${
+                    originalUrlError?.message || "Signed URL was not returned."
+                }`
+            );
+        }
+
+        const originalDownloadUrl = originalUrlData.signedUrl;
+
+        // 14. Upload IMPROVED resume
         const { error: uploadError } = await supabase.storage
             .from(STORAGE_BUCKET)
             .upload(storagePath, updatedBuffer, {
@@ -339,51 +401,35 @@ export const generateImprovedResumeController = async (req, res) => {
             });
 
         if (uploadError) {
-            logger.error("Generated resume upload failed", {
-                message: uploadError.message,
-                userId: req.user.id,
-            });
-
             throw new Error(
-                "Unable to upload your generated resume. Please try again."
+                `Improved resume upload failed: ${uploadError.message}`
             );
         }
 
         uploadedStoragePath = storagePath;
 
-        // Save the resume metadata in Neon through Prisma.
-        // editedUrl stores the Supabase storage path, not a public URL.
-        let savedResume;
+        // 15. Save both resume locations in Neon through Prisma
+        const savedResume = await prisma.resume.create({
+            data: {
+                userId: req.user.id,
+                title: outputFileName.replace(/\.(pdf|docx)$/i, ""),
+                fileName: outputFileName,
+                format,
 
-        try {
-            savedResume = await prisma.resume.create({
-                data: {
-                    userId: req.user.id,
-                    title: outputFileName.replace(/\.(pdf|docx)$/i, ""),
-                    fileName: outputFileName,
-                    format,
-                    editedUrl: storagePath,
-                    jobDescription: jobDescription.trim(),
-                    atsScore: parsedAtsScore,
-                },
-            });
-        } catch (databaseError) {
-            // Remove the uploaded file if the database insert fails.
-            const { error: cleanupError } = await supabase.storage
-                .from(STORAGE_BUCKET)
-                .remove([storagePath]);
+                // Original resume: signed Supabase URL
+                originalUrl: originalDownloadUrl,
 
-            if (cleanupError) {
-                logger.error("Generated resume cleanup failed", {
-                    message: cleanupError.message,
-                    storagePath,
-                });
-            } else {
-                uploadedStoragePath = null;
-            }
+                // Improved resume: Supabase storage path
+                editedUrl: storagePath,
 
-            throw databaseError;
-        }
+                jobDescription: jobDescription.trim(),
+                atsScore: parsedAtsScore,
+            },
+        });
+
+        // 16. Database save succeeded; keep both uploaded files
+        uploadedOriginalStoragePath = null;
+        uploadedStoragePath = null;
 
         logger.info("Improved resume generated and saved successfully", {
             userId: req.user.id,
@@ -392,8 +438,7 @@ export const generateImprovedResumeController = async (req, res) => {
             format,
         });
 
-        // Keep the existing Base64 response so the frontend download
-        // continues working, and include the saved resume's ID.
+        // 17. Return the existing Base64 response
         return res.status(200).json({
             success: true,
             message: "Improved resume generated and saved successfully.",
@@ -412,16 +457,21 @@ export const generateImprovedResumeController = async (req, res) => {
             userId: req.user?.id,
         });
 
-        // Best-effort cleanup for failures after uploading.
-        if (uploadedStoragePath) {
+        // 18. Clean up any files uploaded before the failure
+        const pathsToRemove = [
+            uploadedOriginalStoragePath,
+            uploadedStoragePath,
+        ].filter(Boolean);
+
+        if (pathsToRemove.length > 0) {
             const { error: cleanupError } = await supabase.storage
                 .from(STORAGE_BUCKET)
-                .remove([uploadedStoragePath]);
+                .remove(pathsToRemove);
 
             if (cleanupError) {
-                logger.error("Generated resume cleanup failed", {
+                logger.error("Resume cleanup failed", {
                     message: cleanupError.message,
-                    storagePath: uploadedStoragePath,
+                    pathsToRemove,
                 });
             }
         }
@@ -434,3 +484,5 @@ export const generateImprovedResumeController = async (req, res) => {
         });
     }
 };
+
+

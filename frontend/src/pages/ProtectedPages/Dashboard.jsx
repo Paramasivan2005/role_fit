@@ -1,4 +1,5 @@
-import React from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 import { BiAnalyse } from "react-icons/bi";
 import { FaRegFileAlt } from "react-icons/fa";
@@ -10,7 +11,60 @@ import { LuFilePlus2 } from "react-icons/lu";
 import { MdOutlineMail } from "react-icons/md";
 
 const Dashboard = () => {
-  const atsScore = 82;
+  const [latestResume, setLatestResume] = useState(null);
+  const [loadingResume, setLoadingResume] = useState(true);
+
+  useEffect(() => {
+    const fetchLatestResume = async () => {
+      try {
+        console.log("Fetching latest resume...");
+
+        const response = await axios.get(
+          `${import.meta.env.VITE_BACKEND_API}/api/ai-analyzer/latest-resume`,
+          { withCredentials: true },
+        );
+
+        console.log("Latest resume response:", response.data);
+        setLatestResume(response.data.data);
+      } catch (error) {
+        console.error(
+          "Latest resume API error:",
+          error.response?.status,
+          error.response?.data || error.message,
+        );
+      } finally {
+        setLoadingResume(false);
+      }
+    };
+
+    fetchLatestResume();
+  }, []);
+
+  const atsScore = latestResume?.atsScore ?? null;
+
+  const formatUpdatedAt = (date) => {
+    if (!date) return "Not available";
+
+    const updatedAt = new Date(date);
+
+    if (Number.isNaN(updatedAt.getTime())) {
+      return "Not available";
+    }
+
+    return updatedAt.toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  };
+
+  const handlePreviewResume = () => {
+    if (!latestResume?.originalUrl) {
+      console.error("Edited resume URL not found");
+      return;
+    }
+
+    window.open(latestResume.originalUrl, "_blank", "noopener,noreferrer");
+  };
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -101,62 +155,100 @@ const Dashboard = () => {
           <div className="min-w-0">
             {/* ================= MASTER RESUME ================= */}
             <div className="w-full max-w-3xl border border-slate-200 shadow-sm rounded-lg p-4 sm:p-5">
-              {/* Resume Header */}
-              <div className="flex justify-between gap-3">
-                {/* Resume Information */}
-                <div className="flex gap-2 min-w-0">
-                  <div className="shrink-0">
-                    <div className="bg-blue-100 text-blue-600 rounded-lg p-3 w-fit">
-                      <FaRegFileAlt size={23} />
+              {loadingResume ? (
+                <div className="py-8 text-center text-slate-500">
+                  Loading your latest resume...
+                </div>
+              ) : !latestResume ? (
+                <div className="py-8 text-center">
+                  <FaRegFileAlt
+                    size={36}
+                    className="mx-auto mb-3 text-slate-300"
+                  />
+
+                  <h2 className="text-lg font-medium text-slate-800">
+                    No Resume Yet
+                  </h2>
+
+                  <p className="text-sm text-slate-500 mt-1">
+                    Analyze and save your resume to see it here.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {/* Resume Header */}
+                  <div className="flex justify-between gap-3">
+                    <div className="flex gap-2 min-w-0">
+                      <div className="shrink-0">
+                        <div className="bg-blue-100 text-blue-600 rounded-lg p-3 w-fit">
+                          <FaRegFileAlt size={23} />
+                        </div>
+                      </div>
+
+                      <div className="min-w-0">
+                        <h2 className="text-lg sm:text-2xl font-medium truncate">
+                          {latestResume.fileName ||
+                            latestResume.title ||
+                            "My Resume"}
+                        </h2>
+
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-gray-700 mt-2">
+                          <RxUpdate />
+
+                          <span>
+                            Last updated:{" "}
+                            {formatUpdatedAt(latestResume.updatedAt)}
+                          </span>
+
+                          <span className="bg-green-100 text-green-700 px-1.5 py-0.5 rounded">
+                            Updated
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="min-w-0">
-                    <h1 className="text-xl sm:text-2xl truncate">
-                      Master Resume
-                    </h1>
-
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-gray-700 mt-1">
-                      <RxUpdate />
-
-                      <span>Last Updated 2 Hours ago</span>
-
-                      <span className="bg-green-100 text-green-700 px-1.5 py-0.5 rounded">
-                        Completed
+                    {/* ATS Score */}
+                    <div className="text-right shrink-0">
+                      <span className="text-xl sm:text-2xl text-blue-600 font-semibold">
+                        {atsScore !== null ? `${atsScore}%` : "--"}
                       </span>
+
+                      <p className="text-xs text-slate-500">ATS Score</p>
                     </div>
                   </div>
-                </div>
 
-                {/* ATS Score */}
-                <div className="text-right shrink-0">
-                  <span className="text-xl sm:text-2xl text-blue-600">
-                    {atsScore}%
-                  </span>
+                  {/* ATS Progress Bar */}
+                  <div className="w-full h-1.5 my-5 bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-blue-600 rounded-full transition-all duration-500"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, atsScore ?? 0))}%`,
+                      }}
+                    />
+                  </div>
 
-                  <p className="text-xs text-slate-500">ATS Score</p>
-                </div>
-              </div>
+                  {/* Resume Buttons */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      onClick={() => {
+                        // Connect to your existing resume editing page.
+                      }}
+                      className="cursor-pointer hover:scale-[1.02] duration-300 px-4 py-2 bg-white border border-slate-200 shadow-sm rounded-md"
+                    >
+                      Edit Resume
+                    </button>
 
-              {/* ATS Progress Bar */}
-              <div className="w-full h-1.5 my-5 bg-slate-200 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-blue-600 rounded-full duration-500"
-                  style={{ width: `${atsScore}%` }}
-                />
-              </div>
-
-              {/* Resume Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button className="cursor-pointer hover:scale-[1.02] duration-300 px-4 py-2 bg-white border border-slate-200 shadow-sm rounded-md">
-                  Edit Resume
-                </button>
-
-                <button className="cursor-pointer hover:scale-[1.02] duration-300 flex gap-1 items-center justify-center px-4 py-2 bg-blue-50 border border-slate-200 shadow-sm rounded-md">
-                  <IoMdEye size={20} />
-                  Preview
-                </button>
-              </div>
+                    <button
+                      onClick={handlePreviewResume}
+                      disabled={!latestResume.originalUrl}
+                      className="cursor-pointer hover:scale-[1.02] duration-300 flex gap-1 items-center justify-center px-4 py-2 bg-blue-50 border border-slate-200 shadow-sm rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <IoMdEye size={20} />
+                      Preview
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* ================= LATEST JOB MATCHES ================= */}

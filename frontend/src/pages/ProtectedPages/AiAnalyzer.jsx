@@ -14,6 +14,7 @@ import {
   Lightbulb,
   LoaderCircle,
 } from "lucide-react";
+import { CheckCircle, Download, Loader2 } from "lucide-react";
 
 const AIAnalyzer = () => {
   const fileInputRef = useRef(null);
@@ -252,7 +253,7 @@ const AIAnalyzer = () => {
       replacementText,
     };
 
-    // PDF: save the approved suggestion for full resume generation.
+    // PDF: Save the approved suggestion for full resume generation.
     if (resume.name.toLowerCase().endsWith(".pdf")) {
       setAppliedSuggestions((previous) => {
         const updated = [...previous];
@@ -262,13 +263,12 @@ const AIAnalyzer = () => {
 
       setActiveImprovementIndex(null);
       setEditedSuggestion("");
-
       setError("");
 
       return;
     }
 
-    // DOCX: keep the existing backend workflow.
+    // DOCX: Keep the existing backend workflow unchanged.
     if (resume.name.toLowerCase().endsWith(".docx")) {
       try {
         const result = await handleApplyImprovements([selectedImprovement]);
@@ -465,6 +465,15 @@ const AIAnalyzer = () => {
         );
       }
 
+      // Store the generated file so the success section becomes visible.
+      setUpdatedResume({
+        fileBase64: result.fileBase64,
+        fileName: result.fileName,
+      });
+
+      setHasAppliedChanges(true);
+
+      // Decode the generated file.
       const binary = atob(result.fileBase64);
       const bytes = new Uint8Array(binary.length);
 
@@ -1325,103 +1334,84 @@ const AIAnalyzer = () => {
           </section>
         )}
 
-        {hasAppliedChanges && updatedResume && (
-          <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {((hasAppliedChanges && updatedResume) ||
+          appliedSuggestions.some((suggestion) => suggestion?.trim())) && (
+          <div className="mt-8 rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm sm:p-8">
+            {/* Success Header */}
+            <div className="mb-6 flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100">
+                <CheckCircle className="h-6 w-6 text-emerald-600" />
+              </div>
+
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
-                  Resume Updated Successfully
+                <h3 className="text-xl font-bold text-slate-900">
+                  Resume Updated Successfully!
                 </h3>
 
-                <p className="mt-1 text-sm text-slate-500">
-                  Your updated ATS score is{" "}
-                  {updatedAnalysis?.atsScore ?? analysis?.atsScore}/100.
-                  Download your updated resume or generate a fresh copy.
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Your selected improvements are ready. Choose a format below to
+                  generate and download your improved resume.
                 </p>
               </div>
-
-              {/* <button
-                type="button"
-                onClick={() => {
-                  const binary = atob(updatedResume.fileBase64);
-                  const bytes = new Uint8Array(binary.length);
-
-                  for (let i = 0; i < binary.length; i++) {
-                    bytes[i] = binary.charCodeAt(i);
-                  }
-
-                  const blob = new Blob([bytes], {
-                    type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                  });
-
-                  const url = URL.createObjectURL(blob);
-                  const link = document.createElement("a");
-
-                  link.href = url;
-                  link.download = updatedResume.fileName;
-                  document.body.appendChild(link);
-                  link.click();
-                  link.remove();
-
-                  setTimeout(() => URL.revokeObjectURL(url), 1000);
-                }}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white transition hover:bg-emerald-700"
-              >
-                <FileText size={18} />
-                Download Updated DOCX
-              </button> */}
             </div>
 
-            <div className="mt-5 border-t border-slate-100 pt-5">
-              <h4 className="mb-3 font-semibold text-slate-800">
-                Generate Resume
-              </h4>
+            {/* ATS Score */}
+            {analysis?.atsScore !== undefined && (
+              <div className="mb-6 rounded-xl bg-slate-50 p-4">
+                <p className="text-sm text-slate-500">Current ATS Score</p>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => handleGenerateImprovedResume("pdf")}
-                  disabled={Boolean(generatingFormat)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {generatingFormat === "pdf" ? (
-                    <>
-                      <LoaderCircle size={18} className="animate-spin" />
-                      Generating PDF...
-                    </>
-                  ) : (
-                    <>
-                      <FileText size={18} />
-                      Generate & Download PDF
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleGenerateImprovedResume("docx")}
-                  disabled={Boolean(generatingFormat)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-5 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {generatingFormat === "docx" ? (
-                    <>
-                      <LoaderCircle size={18} className="animate-spin" />
-                      Generating DOCX...
-                    </>
-                  ) : (
-                    <>
-                      <FileText size={18} />
-                      Generate & Download DOCX
-                    </>
-                  )}
-                </button>
+                <p className="mt-1 text-2xl font-bold text-slate-900">
+                  {analysis.atsScore}/100
+                </p>
               </div>
+            )}
 
-              <p className="mt-3 text-xs leading-5 text-slate-500">
-                The generated resume uses a clean, single-column layout. Review
-                it before submitting it to an employer.
-              </p>
+            {/* Generate Resume Buttons */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => handleGenerateImprovedResume("pdf")}
+                disabled={Boolean(generatingFormat)}
+                className="cursor-pointer flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {generatingFormat === "pdf" ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Generating PDF...
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-5 w-5" />
+                    Generate & Download PDF
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleGenerateImprovedResume("docx")}
+                disabled={Boolean(generatingFormat)}
+                className="cursor-pointer flex items-center justify-center gap-2 rounded-xl border border-indigo-600 bg-white px-5 py-3.5 font-semibold text-indigo-600 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {generatingFormat === "docx" ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Generating DOCX...
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-5 w-5" />
+                    Generate & Download DOCX
+                  </>
+                )}
+              </button>
             </div>
+
+            {/* Helper Text */}
+            <p className="mt-4 text-center text-xs text-slate-500">
+              Choose your preferred format. Your generated resume will download
+              automatically when processing succeeds.
+            </p>
           </div>
         )}
       </div>
