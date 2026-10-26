@@ -13,12 +13,16 @@ model User {
   email         String   @unique
   emailVerified Boolean  @default(false)
   image         String?
+
+  phone         String?
+  location      String?
+
   createdAt     DateTime
   updatedAt     DateTime
 
   sessions Session[]
   accounts Account[]
-  resumes  Resume[] // Add this line
+  resumes  Resume[]
 
   @@map("user")
 }
