@@ -19,6 +19,13 @@ export const auth = betterAuth({
     "https://role-fit-five.vercel.app",
   ],
 
+  advanced: {
+    defaultCookieAttributes: {
+      sameSite: "none",
+      secure: true,
+    },
+  },
+
   emailAndPassword: {
     enabled: true,
   },
