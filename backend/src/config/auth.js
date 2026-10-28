@@ -16,13 +16,14 @@ export const auth = betterAuth({
 
   trustedOrigins: [
     "http://localhost:5173",
-    "https://role-fit-five.vercel.app",
+    "https://role-fit.site",
   ],
 
   advanced: {
     defaultCookieAttributes: {
       sameSite: "none",
       secure: true,
+      httpOnly: true,
     },
   },
 

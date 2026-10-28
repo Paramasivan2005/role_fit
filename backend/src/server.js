@@ -21,7 +21,7 @@ app.set("trust proxy", 1);
 
 const corsOptions = {
   origin: [
-    "https://role-fit-five.vercel.app",
+    "https://role-fit.site",
     "http://localhost:5173",
   ],
   credentials: true,
