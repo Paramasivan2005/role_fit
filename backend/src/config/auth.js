@@ -19,13 +19,20 @@ export const auth = betterAuth({
     "https://role-fit.site",
   ],
 
+
   advanced: {
+    crossSubDomainCookies: {
+      enabled: true,
+      domain: ".role-fit.site",
+    },
+
     defaultCookieAttributes: {
       sameSite: "none",
       secure: true,
       httpOnly: true,
     },
   },
+
 
   emailAndPassword: {
     enabled: true,
