@@ -4,7 +4,6 @@ import ENV from "../../config/env";
 import {
   BriefcaseBusiness,
   Sparkles,
-  Search,
   LoaderCircle,
   Target,
   Code2,
@@ -46,7 +45,7 @@ const AnalyzeJob = () => {
 
     if (form.jobDescription.trim().length < 50) {
       setError(
-        "Please enter a complete job description (at least 50 characters)."
+        "Please enter a complete job description (at least 50 characters).",
       );
       return;
     }
@@ -58,30 +57,36 @@ const AnalyzeJob = () => {
 
     try {
       const response = await axios.post(
-        `${ENV.API_URL}/api/ai-analyzer/analyze-job`,
+        `${ENV.API_URL}/api/analyze-job/analyze`,
         {
           jobTitle: form.jobTitle.trim(),
-          company: form.company.trim(),
+          companyName: form.company.trim(),
           jobDescription: form.jobDescription.trim(),
         },
         {
           withCredentials: true,
-        }
+        },
       );
 
-      const result = response.data?.analysis ?? response.data;
+      const result =
+        response.data?.data?.analysisResult ??
+        response.data?.analysisResult ??
+        response.data?.data?.analysis ??
+        response.data?.analysis;
 
-      if (!result || typeof result !== "object") {
-        throw new Error("The server returned an invalid analysis.");
+      if (!result || typeof result !== "object" || Array.isArray(result)) {
+        throw new Error("The server returned an invalid analysis response.");
       }
 
       setAnalysis(result);
     } catch (err) {
+      console.error("Analyze Job request failed:", err);
+
       setError(
         err.response?.data?.message ||
           err.response?.data?.error ||
           err.message ||
-          "Unable to analyze this job. Please try again."
+          "Unable to analyze this job. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -91,8 +96,8 @@ const AnalyzeJob = () => {
   const handleSave = () => {
     if (!analysis) return;
 
-    // Temporary in-page save. Connect this to your database
-    // when the save-analysis backend endpoint is ready.
+    // The backend saves the analysis automatically when
+    // POST /api/analyze-job/analyze succeeds.
     setSaved(true);
   };
 
@@ -102,20 +107,74 @@ const AnalyzeJob = () => {
     setSaved(false);
   };
 
+  // Convert strings and objects into readable text.
   const asList = (value) => {
-    if (Array.isArray(value)) return value;
-    if (typeof value === "string" && value.trim()) {
-      return value.split("\n").filter(Boolean);
+    if (typeof value === "string") {
+      return value.trim() ? [value.trim()] : [];
     }
-    return [];
+
+    if (!Array.isArray(value)) {
+      return [];
+    }
+
+    return value
+      .map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item === "object") {
+          return (
+            item.name ||
+            item.description ||
+            item.requirement ||
+            item.question ||
+            item.projectIdea ||
+            item.title ||
+            item.task ||
+            ""
+          );
+        }
+
+        return "";
+      })
+      .filter(Boolean);
   };
 
-  const skills = asList(analysis?.requiredSkills);
-  const preferredSkills = asList(analysis?.preferredSkills);
-  const responsibilities = asList(analysis?.responsibilities);
-  const keywords = asList(analysis?.keywords);
-  const interviewQuestions = asList(analysis?.interviewQuestions);
-  const roadmap = asList(analysis?.learningRoadmap);
+  const requiredSkills = Array.isArray(analysis?.requiredSkills)
+    ? analysis.requiredSkills
+    : [];
+
+  const skills = asList(requiredSkills);
+
+  const preferredSkills = asList(
+    requiredSkills.filter(
+      (skill) =>
+        skill &&
+        typeof skill === "object" &&
+        skill.importance === "good_to_have",
+    ),
+  );
+
+  const responsibilities = asList(analysis?.jobExpectations?.responsibilities);
+
+  // Show the job's skill names as keywords when the backend
+  // does not return a separate keywords property.
+  const keywords = asList(
+    analysis?.keywords?.length ? analysis.keywords : requiredSkills,
+  );
+
+  const interviewPreparation = analysis?.interviewPreparation ?? {};
+
+  const interviewQuestions = [
+    ...asList(interviewPreparation.technicalQuestions),
+    ...asList(interviewPreparation.codingQuestions),
+    ...asList(interviewPreparation.scenarioQuestions),
+    ...asList(interviewPreparation.hrQuestions),
+    ...asList(interviewPreparation.companySpecificQuestions),
+  ];
+
+  const roadmap = asList(analysis?.roadmap?.phases);
 
   const Section = ({ icon: Icon, title, children }) => (
     <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
@@ -337,7 +396,6 @@ const AnalyzeJob = () => {
         {/* Analysis results */}
         {analysis && !loading && (
           <div className="space-y-6">
-            {/* Result heading */}
             <section className="rounded-2xl bg-linear-to-r from-violet-600 to-indigo-600 p-6 text-white sm:p-8">
               <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                 <div>
@@ -351,7 +409,10 @@ const AnalyzeJob = () => {
                   </h2>
 
                   <p className="mt-2 text-sm text-violet-100">
-                    {form.company || analysis.company || "Job requirements overview"}
+                    {form.company ||
+                      analysis.companyName ||
+                      analysis.company ||
+                      "Job requirements overview"}
                   </p>
 
                   <p className="mt-4 max-w-2xl text-sm leading-6 text-violet-100">
@@ -365,20 +426,16 @@ const AnalyzeJob = () => {
                   onClick={handleSave}
                   className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-violet-700 transition hover:bg-violet-50"
                 >
-                  {saved ? (
-                    <CheckCircle2 size={18} />
-                  ) : (
-                    <Bookmark size={18} />
-                  )}
-                  {saved ? "Saved in this session" : "Save Analysis"}
+                  {saved ? <CheckCircle2 size={18} /> : <Bookmark size={18} />}
+                  {saved ? "Saved" : "Save Analysis"}
                 </button>
               </div>
             </section>
 
             {saved && (
-              <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                Saved in the current page only. It will not persist after you
-                leave the page until database saving is implemented.
+              <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+                Your analysis has already been saved to your account by the
+                backend.
               </p>
             )}
 
@@ -431,8 +488,8 @@ const AnalyzeJob = () => {
                   </div>
                 ) : (
                   <EmptyMessage>
-                    No required skills were returned. Check the backend
-                    response format.
+                    No required skills were returned. Check the backend response
+                    format.
                   </EmptyMessage>
                 )}
               </Section>
@@ -492,9 +549,7 @@ const AnalyzeJob = () => {
                     ))}
                   </div>
                 ) : (
-                  <EmptyMessage>
-                    No keywords were returned.
-                  </EmptyMessage>
+                  <EmptyMessage>No keywords were returned.</EmptyMessage>
                 )}
               </Section>
 
@@ -506,9 +561,11 @@ const AnalyzeJob = () => {
                         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-xs font-semibold text-violet-700">
                           {index + 1}
                         </span>
-                        <p className="pt-1 text-sm leading-6 text-gray-700">
-                          {question}
-                        </p>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium leading-6 text-gray-800">
+                            {question}
+                          </p>
+                        </div>
                       </li>
                     ))}
                   </ol>
@@ -527,16 +584,16 @@ const AnalyzeJob = () => {
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
                           {index + 1}
                         </span>
-                        <p className="pt-1 text-sm leading-6 text-gray-700">
-                          {item}
-                        </p>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium leading-6 text-gray-800">
+                            {item}
+                          </p>
+                        </div>
                       </li>
                     ))}
                   </ol>
                 ) : (
-                  <EmptyMessage>
-                    No learning roadmap was returned.
-                  </EmptyMessage>
+                  <EmptyMessage>No learning roadmap was returned.</EmptyMessage>
                 )}
               </Section>
             </div>
@@ -579,8 +636,7 @@ const AnalyzeJob = () => {
                 {
                   icon: GraduationCap,
                   title: "Learning Roadmap",
-                  description:
-                    "Find topics to focus on before applying.",
+                  description: "Find topics to focus on before applying.",
                 },
               ].map(({ icon: Icon, title, description }) => (
                 <article
