@@ -80,7 +80,7 @@ const Login = () => {
 
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: `${import.meta.env.VITE_FRONTEND_URL}/dashboard`,
+        callbackURL: `${window.location.origin}/dashboard`,
       });
     } catch (error) {
       console.error("Google login failed:", error);
