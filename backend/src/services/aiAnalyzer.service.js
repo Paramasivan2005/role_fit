@@ -17,6 +17,7 @@ async function measureGeminiAttempt(generateRequest, attempt) {
             `[Gemini] Attempt ${attempt} succeeded in ${duration.toFixed(2)}s`
         );
 
+
         return result;
     } catch (error) {
         const duration = (performance.now() - start) / 1000;
@@ -183,23 +184,79 @@ export const analyzeResume = async (ResumeText, jobDescription) => {
         - Avoid duplicate keywords and repetitive recommendations.
 
         IMPROVEMENT GENERATION RULES:
-        - Identify all distinct, relevant and actionable opportunities.
-        - Do not arbitrarily limit improvements to three suggestions.
-        - Review important job requirements and determine whether the resume
-        demonstrates each requirement clearly, partially, or not at all.
-        - Cover relevant sections such as:
-        1. Professional Summary
-        2. Technical Skills
-        3. Work Experience
-        4. Projects
-        5. Education
-        6. Certifications and Achievements, when applicable.
-        - Prioritize improvements that strengthen genuine alignment with the JD.
-        - Improve weak descriptions, clarity, grammar, action verbs and
-        explanations of existing technical work.
-        - Do not create suggestions solely to increase the number of results.
-        - Do not suggest adding a missing skill as existing experience.
-        - A missing keyword does not automatically require a text replacement.
+
+        PRIMARY OBJECTIVE:
+        Generate a comprehensive list of all distinct, actionable resume improvements required to maximize the candidate's ATS alignment with the supplied job description. Target an ATS score of 90 or higher when realistically achievable using truthful information.
+
+        MANDATORY REQUIREMENTS:
+        - Never stop after generating 2, 3, or any fixed number of improvements.
+        - Do not impose an arbitrary limit on the number of suggestions.
+        - A resume scoring below 90 must receive a thorough gap analysis before suggestions are finalized.
+        - The number of suggestions must depend on the actual gaps identified, not a predefined count.
+        - Do not assume that three suggestions are sufficient to improve a low-scoring resume.
+        - Do not promise a 90+ score or invent qualifications to achieve it.
+
+        STEP 1 — COMPLETE GAP ANALYSIS:
+        Evaluate EVERY distinct requirement in the job description against the entire resume.
+        Classify each requirement internally as:
+        1. Clearly demonstrated.
+        2. Present but inadequately explained.
+        3. Partially demonstrated.
+        4. Not demonstrated.
+        5. Not applicable or optional.
+
+        STEP 2 — IDENTIFY ALL IMPROVEMENTS:
+        Review each relevant resume section independently:
+        - Professional Summary.
+        - Technical Skills.
+        - Work Experience.
+        - Projects.
+        - Education.
+        - Certifications.
+        - Achievements.
+
+        Identify every distinct and useful improvement involving:
+        - Missing relevant keywords that are supported by existing experience.
+        - Technical skills that are present but poorly described.
+        - Project descriptions lacking technical details or clear contributions.
+        - Weak action verbs and vague descriptions.
+        - Missing explanations of architecture, APIs, database design, security, testing, deployment, or performance when supported by actual experience.
+        - Grammar, readability, organization, and ATS formatting.
+        - Other specific job requirements not adequately demonstrated.
+
+        STEP 3 — GENERATE INDIVIDUAL SUGGESTIONS:
+        - Generate a separate improvement for every distinct actionable issue when an independent change is appropriate.
+        - Do not combine multiple unrelated gaps into one vague suggestion.
+        - Do not omit valid improvements simply because other suggestions have already been generated.
+        - For each suggestion, explain the actual issue and provide a specific, practical recommendation.
+        - Where safe, provide an originalText and replacementText that improve the existing resume.
+        - Every originalText must be an exact substring of the supplied resume.
+        - If no safe replacement exists, do not fabricate original text or claim that an absent skill is already possessed.
+        - For genuinely missing skills, explain the gap and suggest learning or demonstrating the skill through a real project rather than falsely adding it to the resume.
+        - Do not create duplicate, repetitive, irrelevant, or speculative suggestions.
+
+        STEP 4 — PRIORITIZE SCORE IMPROVEMENT:
+        Use the existing scoring rubric:
+        1. Relevant keyword coverage: 35 points.
+        2. Required technical skills: 25 points.
+        3. Relevant experience and projects: 20 points.
+        4. Education and qualifications: 10 points.
+        5. Resume structure and readability: 10 points.
+
+        Prioritize actionable improvements that address the candidate's largest genuine gaps in these categories.
+        Focus on changes that can materially improve relevance and evidence, not merely cosmetic rewriting.
+        Do not assign invented point gains to individual suggestions.
+
+        STEP 5 — FINAL COMPLETENESS CHECK:
+        Before returning the response, compare the entire job description against the resume again.
+        Verify that every important mandatory requirement has been evaluated and every distinct, safe, actionable improvement has been included.
+        If additional gaps are identified, add their suggestions before finalizing.
+        Return ALL identified valid improvements, not merely the highest-priority three.
+
+        OUTPUT:
+        Return the complete improvements array in the required JSON schema.
+        Do not truncate the list intentionally to provide a short answer.
+        Maintain exact originalText matching and all existing JSON validation requirements.
 
         ORIGINAL TEXT RULES:
         - Every originalText must be an exact substring of the supplied resume.
@@ -224,6 +281,15 @@ export const analyzeResume = async (ResumeText, jobDescription) => {
         - matchedKeywords, missingKeywords and strengths must be arrays.
         - Return a valid JSON object only.
         - Do not include Markdown fences, comments or additional explanations.
+        - You MUST perform a complete gap analysis before generating the final JSON.
+        - Do not finalize the improvements array after identifying only the first few issues.
+        - Evaluate each distinct job requirement against the resume individually.
+        - Include every distinct, relevant, actionable improvement identified during this analysis.
+        - For resumes scoring below 90, pay particular attention to all remaining gaps,
+        but do not invent issues or guarantee a target score.
+        - Do not summarize multiple independent improvements into only a few generic suggestions.
+        - The improvements array must contain all identified valid improvements.
+        - Before returning JSON, verify that no relevant actionable improvement has been omitted.
         `;
 
     try {
@@ -280,7 +346,6 @@ export const analyzeResume = async (ResumeText, jobDescription) => {
                 );
             }
         }
-
         return result;
     } catch (error) {
         console.error("Gemini API / Resume Analysis Error:", {

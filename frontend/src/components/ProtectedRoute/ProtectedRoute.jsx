@@ -1,7 +1,7 @@
+
 import React, { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import axios from "axios";
-import ENV from "../../config/env";
+import { authClient } from "../../lib/auth-client";
 
 const ProtectedRoute = () => {
   const location = useLocation();
@@ -10,25 +10,37 @@ const ProtectedRoute = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
+
     const checkAuth = async () => {
       try {
-        const response = await axios.get(
-          `${window.location.origin}/api/auth/get-session`,
-          {
-            withCredentials: true,
-          },
-        );
+        const { data, error } = await authClient.getSession();
 
-        setUser(response.data?.user ?? null);
+        if (error) {
+          console.error("Session check failed:", error);
+        }
+
+        if (isMounted) {
+          setUser(error ? null : data?.user ?? null);
+        }
       } catch (error) {
         console.error("Authentication check failed:", error);
-        setUser(null);
+
+        if (isMounted) {
+          setUser(null);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     checkAuth();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   if (loading) {
@@ -40,7 +52,13 @@ const ProtectedRoute = () => {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location.pathname }}
+      />
+    );
   }
 
   return <Outlet />;

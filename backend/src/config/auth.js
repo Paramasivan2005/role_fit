@@ -19,13 +19,26 @@ export const auth = betterAuth({
     "https://role-fit.site",
   ],
 
+
+
   advanced: {
+    crossSubDomainCookies: {
+      enabled: process.env.NODE_ENV === "production",
+      domain:
+        process.env.NODE_ENV === "production"
+          ? ".role-fit.site"
+          : undefined,
+    },
+
     defaultCookieAttributes: {
-      sameSite: "none",
-      secure: true,
+      sameSite:
+        process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: process.env.NODE_ENV === "production",
       httpOnly: true,
     },
   },
+
+
 
   emailAndPassword: {
     enabled: true,

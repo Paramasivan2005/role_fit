@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { Link, useNavigate } from "react-router-dom";
 import NavigationLink from "../../components/NavigationComponents/NavigationLink";
-import ENV from "../../config/env";
 import { authClient } from "../../lib/auth-client";
 import { toast } from "react-toastify";
 
@@ -81,7 +80,7 @@ const Login = () => {
 
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: `${ENV.FRONTEND_URL}/dashboard`,
+        callbackURL: `${import.meta.env.VITE_FRONTEND_URL}/dashboard`,
       });
     } catch (error) {
       console.error("Google login failed:", error);
