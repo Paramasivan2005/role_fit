@@ -11,6 +11,7 @@ import emailRoute from "./routes/email.Route.js";
 import profileRoute from "./routes/profile.routes.js";
 import aiAnalyzerRoute from "./routes/aiAnalyzer.routes.js";
 import analyzeJobRoutes from "./routes/analyzeJob.routes.js";
+import notificationRoutes from "./routes/notification.Route.js";
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.use("/", emailRoute);
 app.use("/api/ai-analyzer", aiAnalyzerRoute);
 app.use("/api", profileRoute);
 app.use("/api/analyze-job", analyzeJobRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 
 export default app;
