@@ -3,6 +3,7 @@ import {
     analyzeResume,
     generateImprovedResume,
 } from "../services/aiAnalyzer.service.js";
+import { createNotification } from "../services/notification.service.js";
 
 import { extractResumeText } from "../utils/resumeParser.js";
 import { applyDocxImprovements } from "../utils/applyDocxImprovements.js";
@@ -384,8 +385,7 @@ export const generateImprovedResumeController = async (req, res) => {
 
         if (originalUrlError || !originalUrlData?.signedUrl) {
             throw new Error(
-                `Unable to generate original resume URL: ${
-                    originalUrlError?.message || "Signed URL was not returned."
+                `Unable to generate original resume URL: ${originalUrlError?.message || "Signed URL was not returned."
                 }`
             );
         }
@@ -437,6 +437,29 @@ export const generateImprovedResumeController = async (req, res) => {
             outputFileName,
             format,
         });
+
+        // 17.1 Create notification after successful resume generation
+        try {
+            await createNotification({
+                userId: req.user.id,
+                type: "RESUME_GENERATED",
+                title: "Improved resume generated",
+                message: `Your improved ${format.toUpperCase()} resume is ready to download.`,
+                link: "/resumes",
+            });
+
+            logger.info("Resume generation notification created", {
+                userId: req.user.id,
+                resumeId: savedResume.id,
+            });
+        } catch (notificationError) {
+            // Notification failure should not affect resume generation.
+            logger.error("Resume notification creation failed", {
+                message: notificationError.message,
+                userId: req.user.id,
+                resumeId: savedResume.id,
+            });
+        }
 
         // 17. Return the existing Base64 response
         return res.status(200).json({
