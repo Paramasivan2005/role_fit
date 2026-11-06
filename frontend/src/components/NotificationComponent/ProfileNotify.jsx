@@ -1,4 +1,9 @@
+<<<<<<< Updated upstream
 import React, { useEffect, useRef, useState } from "react";
+=======
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import axios from "axios";
+>>>>>>> Stashed changes
 
 import { IoIosNotificationsOutline } from "react-icons/io";
 import { IoSearch } from "react-icons/io5";
@@ -17,9 +22,87 @@ const ProfileNotify = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
+<<<<<<< Updated upstream
   const notificationRef = useRef(null);
   const profileRef = useRef(null);
 
+=======
+  // Notification states
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationLoading, setNotificationLoading] = useState(false);
+  const [markingAll, setMarkingAll] = useState(false);
+  const [readingId, setReadingId] = useState(null);
+  const [user, setUser] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+
+  const notificationRef = useRef(null);
+  const profileRef = useRef(null);
+
+  // Fetch notifications from backend
+  const fetchNotifications = useCallback(async (showLoader = false) => {
+    try {
+      if (showLoader) {
+        setNotificationLoading(true);
+      }
+
+      const [notificationResponse, countResponse] = await Promise.all([
+        notificationService.getNotifications(1, 20),
+        notificationService.getUnreadCount(),
+      ]);
+
+      setNotifications(notificationResponse.data || []);
+      setUnreadCount(countResponse.unreadCount || 0);
+    } catch (error) {
+      console.error("Fetch notifications error:", error);
+    } finally {
+      if (showLoader) {
+        setNotificationLoading(false);
+      }
+    }
+  }, []);
+
+  // ================= FETCH USER PROFILE =================
+
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_BACKEND_API}/api/profile`,
+          {
+            withCredentials: true,
+          },
+        );
+
+        if (response.data.success) {
+          setUser(response.data.profile);
+        }
+      } catch (error) {
+        console.error(
+          "Fetch profile error:",
+          error.response?.data || error.message,
+        );
+      } finally {
+        setProfileLoading(false);
+      }
+    };
+
+    fetchUserProfile();
+  }, []);
+
+  // Initial fetch + automatic refresh every 30 seconds
+  useEffect(() => {
+    fetchNotifications(true);
+
+    const interval = window.setInterval(() => {
+      fetchNotifications();
+    }, 30000);
+
+    return () => window.clearInterval(interval);
+  }, [fetchNotifications]);
+
+  // Outside click
+>>>>>>> Stashed changes
   useEffect(() => {
     const handleOutsideClick = (event) => {
       // Notification outside click
@@ -70,6 +153,87 @@ const ProfileNotify = () => {
     setIsNotificationOpen(false);
   };
 
+<<<<<<< Updated upstream
+=======
+  // Mark individual notification as read
+  const handleMarkAsRead = async (notification) => {
+    if (!notification?.id) return;
+
+    try {
+      if (!notification.isRead) {
+        setReadingId(notification.id);
+
+        await notificationService.markAsRead(notification.id);
+
+        setNotifications((prev) =>
+          prev.map((item) =>
+            item.id === notification.id ? { ...item, isRead: true } : item,
+          ),
+        );
+
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      }
+
+      // Navigate if notification has a link
+      if (notification.link) {
+        setIsNotificationOpen(false);
+        navigate(notification.link);
+      }
+    } catch (error) {
+      console.error("Mark notification as read failed:", error);
+    } finally {
+      setReadingId(null);
+    }
+  };
+
+  // Mark all notifications as read
+  const handleMarkAllAsRead = async () => {
+    if (unreadCount === 0 || markingAll) return;
+
+    try {
+      setMarkingAll(true);
+
+      await notificationService.markAllAsRead();
+
+      setNotifications((prev) =>
+        prev.map((item) => ({
+          ...item,
+          isRead: true,
+        })),
+      );
+
+      setUnreadCount(0);
+    } catch (error) {
+      console.error("Mark all notifications failed:", error);
+    } finally {
+      setMarkingAll(false);
+    }
+  };
+
+  // Format notification time
+  const formatNotificationTime = (date) => {
+    if (!date) return "";
+
+    const notificationDate = new Date(date);
+
+    if (Number.isNaN(notificationDate.getTime())) return "";
+
+    const now = new Date();
+    const diff = now - notificationDate;
+
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+
+    if (minutes < 1) return "Just now";
+    if (minutes < 60) return `${minutes} minutes ago`;
+    if (hours < 24) return `${hours} hours ago`;
+    if (days < 7) return `${days} days ago`;
+
+    return notificationDate.toLocaleDateString();
+  };
+
+>>>>>>> Stashed changes
   return (
     <div
       className="fixed
@@ -203,9 +367,13 @@ const ProfileNotify = () => {
                 className="rounded-full cursor-pointer hover:ring-2 hover:ring-slate-200 active:scale-95 duration-200"
               >
                 <img
-                  src={defaultUser}
+                  src={user?.image || defaultUser}
                   alt="profile"
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-200 p-1"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = defaultUser;
+                  }}
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-200 object-cover"
                 />
               </button>
 
@@ -215,18 +383,22 @@ const ProfileNotify = () => {
                   {/* Profile Header */}
                   <div className="flex items-center gap-3 px-4 py-4 border-b border-slate-200">
                     <img
-                      src={defaultUser}
+                      src={user?.image || defaultUser}
                       alt="profile"
-                      className="w-11 h-11 rounded-full border border-slate-200 p-1"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = defaultUser;
+                      }}
+                      className="w-11 h-11 rounded-full border border-slate-200 object-cover"
                     />
 
                     <div className="min-w-0">
                       <h3 className="font-medium text-slate-800 truncate">
-                        Paramasivan
+                        {profileLoading ? "Loading..." : user?.name || "User"}
                       </h3>
 
                       <p className="text-xs text-slate-500 truncate">
-                        paramasivan@gmail.com
+                        {user?.email || ""}
                       </p>
                     </div>
                   </div>
@@ -262,7 +434,10 @@ const ProfileNotify = () => {
                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-700 hover:bg-slate-50 cursor-pointer duration-150"
                     >
                       <IoSettingsOutline size={19} className="text-slate-500" />
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
                       <span>Settings</span>
                     </button>
                   </div>

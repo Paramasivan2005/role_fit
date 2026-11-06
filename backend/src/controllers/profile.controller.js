@@ -250,3 +250,77 @@ export const uploadProfileImage = async (req, res) => {
         });
     }
 }
+
+// DELETE /api/profile
+export const deleteAccount = async (req, res) => {
+    try {
+        // Step 1: Authenticate user
+        const user = await getAuthenticatedUser(req);
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Please sign in to delete your account.",
+            });
+        }
+
+        // Step 2: Get user profile
+        const existingUser = await prisma.user.findUnique({
+            where: { id: user.id },
+            select: {
+                id: true,
+                image: true,
+            },
+        });
+
+        if (!existingUser) {
+            return res.status(404).json({
+                success: false,
+                message: "User account not found.",
+            });
+        }
+
+        // Step 3: Delete user account
+        await prisma.user.delete({
+            where: { id: user.id },
+        });
+
+        // Step 4: Remove profile image from Supabase
+        if (existingUser.image) {
+            try {
+                const imageUrl = new URL(existingUser.image);
+                const marker = `/storage/v1/object/public/${PROFILE_BUCKET}/`;
+                const imageIndex = imageUrl.pathname.indexOf(marker);
+
+                if (imageIndex !== -1) {
+                    const imagePath = decodeURIComponent(
+                        imageUrl.pathname.slice(imageIndex + marker.length)
+                    );
+
+                    const { error: storageError } = await supabase.storage
+                        .from(PROFILE_BUCKET)
+                        .remove([imagePath]);
+
+                    if (storageError) {
+                        console.error("Profile image cleanup error:", storageError);
+                    }
+                }
+            } catch (storageError) {
+                console.error("Profile image cleanup error:", storageError);
+            }
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Account deleted successfully.",
+        });
+
+    } catch (error) {
+        console.error("Delete account error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to delete your account.",
+        });
+    }
+};
