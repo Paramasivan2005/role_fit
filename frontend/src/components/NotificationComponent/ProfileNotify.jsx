@@ -1,6 +1,4 @@
-
 import React, { useCallback, useEffect, useRef, useState } from "react";
-
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
@@ -15,34 +13,9 @@ import {
 } from "react-icons/io5";
 
 import { LoaderCircle } from "lucide-react";
-
 import { authClient } from "../../lib/auth-client";
 import defaultUser from "../../assets/user.png";
-
-// IMPORTANT: Change this path if your service file is located elsewhere.
 import notificationService from "../../services/notification.service.js";
-
-import React, {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-
-import { IoIosNotificationsOutline } from "react-icons/io";
-import { IoSearch } from "react-icons/io5";
-import { IoPersonOutline } from "react-icons/io5";
-import { IoDocumentTextOutline } from "react-icons/io5";
-import { IoSettingsOutline } from "react-icons/io5";
-import { IoHelpCircleOutline } from "react-icons/io5";
-import { IoLogOutOutline } from "react-icons/io5";
-
-import { authClient } from "../../lib/auth-client";
-import { LoaderCircle } from "lucide-react";
-import defaultUser from "../../assets/user.png";
-
-import { useNavigate } from "react-router-dom";
-import notificationService from "../../services/notification.service";
 
 const ProfileNotify = () => {
   const navigate = useNavigate();
@@ -119,7 +92,6 @@ const ProfileNotify = () => {
 
   // ================= INITIAL FETCH + AUTO REFRESH =================
 
-
   // Initial fetch + automatic refresh every 30 seconds
 
   useEffect(() => {
@@ -173,7 +145,9 @@ const ProfileNotify = () => {
   // ================= DROPDOWN HANDLERS =================
 
   const handleNotification = () => {
-    setIsNotificationOpen((prev) => !prev);
+    const willOpen = !isNotificationOpen;
+
+    setIsNotificationOpen(willOpen);
     setIsProfileOpen(false);
 
     if (willOpen) {
@@ -199,9 +173,7 @@ const ProfileNotify = () => {
 
         setNotifications((prev) =>
           prev.map((item) =>
-            item.id === notification.id
-              ? { ...item, isRead: true }
-              : item,
+            item.id === notification.id ? { ...item, isRead: true } : item,
           ),
         );
 
@@ -514,7 +486,6 @@ const ProfileNotify = () => {
 
                   {/* PROFILE MENU */}
 
-
                   <div className="p-2">
                     <button
                       type="button"
@@ -545,10 +516,7 @@ const ProfileNotify = () => {
                       rounded-lg text-sm text-slate-700
                       hover:bg-slate-50 cursor-pointer duration-150"
                     >
-                      <IoSettingsOutline
-                        size={19}
-                        className="text-slate-500"
-                      />
+                      <IoSettingsOutline size={19} className="text-slate-500" />
                       <span>Settings</span>
                     </button>
                   </div>
