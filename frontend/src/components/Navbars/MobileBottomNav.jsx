@@ -42,11 +42,11 @@ const MobileBottomNav = () => {
       path: "/templates",
       icon: Plus,
     },
-    {
-      name: "Jobs",
-      path: "/find-jobs",
-      icon: Search,
-    },
+    // {
+    //   name: "Jobs",
+    //   path: "/find-jobs",
+    //   icon: Search,
+    // },
     {
       name: "AI",
       path: "/ai-analyzer",

@@ -14,7 +14,40 @@ import { MdOutlineMail } from "react-icons/md";
 const Dashboard = () => {
   const [latestResume, setLatestResume] = useState(null);
   const [loadingResume, setLoadingResume] = useState(true);
+
+  const [latestJobMatches, setLatestJobMatches] = useState([]);
+  const [loadingJobs, setLoadingJobs] = useState(true);
+
+  const [user, setUser] = useState(null);
   const navigate = useNavigate();
+
+  // ================= FETCH LOGGED-IN USER =================
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_BACKEND_API}/api/profile`,
+          {
+            withCredentials: true,
+          },
+        );
+
+        if (response.data.success) {
+          setUser(response.data.profile);
+        }
+      } catch (error) {
+        console.error(
+          "Failed to fetch user:",
+          error.response?.data || error.message,
+        );
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  // ================= FETCH LATEST RESUME =================
 
   useEffect(() => {
     const fetchLatestResume = async () => {
@@ -27,6 +60,7 @@ const Dashboard = () => {
         );
 
         console.log("Latest resume response:", response.data);
+
         setLatestResume(response.data.data);
       } catch (error) {
         console.error(
@@ -42,7 +76,35 @@ const Dashboard = () => {
     fetchLatestResume();
   }, []);
 
+  // ================= FETCH LATEST JOB MATCHES =================
+
+  useEffect(() => {
+    const fetchLatestJobMatches = async () => {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_BACKEND_API}/api/analyze-job/history`,
+          { withCredentials: true },
+        );
+
+        setLatestJobMatches((response.data.data || []).slice(0, 5));
+      } catch (error) {
+        console.error(
+          "Latest job matches API error:",
+          error.response?.data || error.message,
+        );
+      } finally {
+        setLoadingJobs(false);
+      }
+    };
+
+    fetchLatestJobMatches();
+  }, []);
+
+  // ================= ATS SCORE =================
+
   const atsScore = latestResume?.atsScore ?? null;
+
+  // ================= FORMAT DATE =================
 
   const formatUpdatedAt = (date) => {
     if (!date) return "Not available";
@@ -59,14 +121,18 @@ const Dashboard = () => {
     });
   };
 
+  // ================= PREVIEW RESUME =================
+
   const handlePreviewResume = () => {
     if (!latestResume?.originalUrl) {
-      console.error("Edited resume URL not found");
+      console.error("Resume URL not found");
       return;
     }
 
     window.open(latestResume.originalUrl, "_blank", "noopener,noreferrer");
   };
+
+  // ================= GREETING =================
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -86,26 +152,7 @@ const Dashboard = () => {
     return "Good Night";
   };
 
-  const jobMatches = [
-    {
-      role: "Frontend Developer",
-      company: "Google",
-      match: 91,
-      skills: ["React", "TypeScript"],
-    },
-    {
-      role: "Full Stack Developer",
-      company: "Microsoft",
-      match: 84,
-      skills: ["C#", "Azure"],
-    },
-    {
-      role: "React Developer",
-      company: "Tech Startup Inc.",
-      match: 78,
-      skills: [],
-    },
-  ];
+  // ================= QUICK ACTIONS =================
 
   const quickActions = [
     {
@@ -134,11 +181,13 @@ const Dashboard = () => {
     <div className="md:ml-18 lg:ml-64 px-4 sm:px-6 lg:px-10">
       <div>
         {/* ================= TOP SECTION ================= */}
+
         <div className="w-full max-w-7xl mx-auto py-5 flex flex-col sm:flex-row gap-4 sm:gap-0 sm:items-center justify-between">
           {/* Greeting */}
+
           <div>
             <h1 className="outfit text-2xl sm:text-3xl">
-              {getGreeting()}, Paramasivan 👋
+              {getGreeting()}, {user?.name || "User"} 👋
             </h1>
 
             <p className="pt-1 text-sm sm:text-base text-slate-600">
@@ -147,8 +196,12 @@ const Dashboard = () => {
           </div>
 
           {/* Analyze Job Button */}
+
           <div>
-            <button className="arimo rounded-md px-4 py-2 flex gap-1 items-center justify-center bg-blue-600 hover:bg-blue-700 duration-200 text-white cursor-pointer">
+            <button
+              onClick={() => navigate("/analyze-job")}
+              className="arimo rounded-md px-4 py-2 flex gap-1 items-center justify-center bg-blue-600 hover:bg-blue-700 duration-200 text-white cursor-pointer"
+            >
               <BiAnalyse />
               <span>Analyze a Job</span>
             </button>
@@ -156,31 +209,19 @@ const Dashboard = () => {
         </div>
 
         {/* ================= MASTER CONTENT ================= */}
+
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 pb-10">
           {/* ================= LEFT SECTION ================= */}
+
           <div className="min-w-0">
             {/* ================= MASTER RESUME ================= */}
+
             <div className="w-full max-w-3xl border border-slate-200 shadow-sm rounded-lg p-4 sm:p-5">
               {loadingResume ? (
                 <div className="py-8 text-center text-slate-500">
                   Loading your latest resume...
                 </div>
-              ) : !latestResume ? (
-                <div className="py-8 text-center">
-                  <FaRegFileAlt
-                    size={36}
-                    className="mx-auto mb-3 text-slate-300"
-                  />
-
-                  <h2 className="text-lg font-medium text-slate-800">
-                    No Resume Yet
-                  </h2>
-
-                  <p className="text-sm text-slate-500 mt-1">
-                    Analyze and save your resume to see it here.
-                  </p>
-                </div>
-              ) : (
+              ) : latestResume ? (
                 <>
                   {/* Resume Header */}
                   <div className="flex justify-between gap-3">
@@ -236,9 +277,7 @@ const Dashboard = () => {
                   {/* Resume Buttons */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
-                      onClick={() => {
-                        // Connect to your existing resume editing page.
-                      }}
+                      onClick={() => navigate("/resume-builder")}
                       className="cursor-pointer hover:scale-[1.02] duration-300 px-4 py-2 bg-white border border-slate-200 shadow-sm rounded-md"
                     >
                       Edit Resume
@@ -254,73 +293,154 @@ const Dashboard = () => {
                     </button>
                   </div>
                 </>
+              ) : (
+                /* Empty State */
+                <div className="py-8 text-center">
+                  <FaRegFileAlt
+                    size={35}
+                    className="mx-auto text-slate-400 mb-3"
+                  />
+
+                  <h2 className="text-lg font-medium text-slate-800">
+                    No Resume Found
+                  </h2>
+
+                  <p className="text-sm text-slate-500 mt-1">
+                    Upload or create your first resume to get started.
+                  </p>
+
+                  <button
+                    onClick={() => navigate("/resume-builder")}
+                    className="mt-4 px-5 py-2 rounded-md bg-blue-600 text-white text-sm hover:bg-blue-700"
+                  >
+                    Create Resume
+                  </button>
+                </div>
               )}
             </div>
 
             {/* ================= LATEST JOB MATCHES ================= */}
+
             <div className="w-full max-w-3xl mt-7">
               {/* Heading */}
+
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-lg sm:text-xl font-medium">
                   Latest Job Matches
                 </h2>
 
-                <button className="text-xs sm:text-sm text-blue-600 hover:text-blue-800 cursor-pointer">
-                  View All
-                </button>
-              </div>
-
-              {/* Job Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {jobMatches.map((job, index) => (
-                  <div
-                    key={index}
-                    className={`
-                      border
-                      border-slate-200
-                      rounded-lg
-                      p-3
-                      hover:shadow-md
-                      duration-200
-                      ${index === 2 ? "sm:col-span-2" : ""}
-                    `}
+                {!loadingJobs && latestJobMatches.length > 0 && (
+                  <button
+                    onClick={() => navigate("/job-analysis-history")}
+                    className="text-xs sm:text-sm text-blue-600 hover:text-blue-800 cursor-pointer"
                   >
-                    {/* Job Header */}
-                    <div className="flex justify-between gap-2">
-                      <div className="min-w-0">
-                        <h3 className="font-medium truncate">{job.role}</h3>
-
-                        <p className="text-xs text-slate-500">{job.company}</p>
-                      </div>
-
-                      {/* Match */}
-                      <span className="shrink-0 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-md">
-                        {job.match}% Match
-                      </span>
-                    </div>
-
-                    {/* Skills */}
-                    {job.skills.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-3">
-                        {job.skills.map((skill) => (
-                          <span
-                            key={skill}
-                            className="text-[11px] bg-slate-100 text-slate-600 px-2 py-1 rounded"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
+                    View All
+                  </button>
+                )}
               </div>
+
+              {/* Loading State */}
+
+              {loadingJobs ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {[1, 2, 3, 4].map((item) => (
+                    <div
+                      key={item}
+                      className="border border-slate-200 rounded-lg p-3 animate-pulse"
+                    >
+                      {/* Job Header */}
+                      <div className="flex justify-between gap-3">
+                        <div className="flex-1 space-y-3 min-w-0">
+                          <div className="h-4 w-3/4 bg-slate-200 rounded" />
+                          <div className="h-3 w-1/2 bg-slate-100 rounded" />
+                        </div>
+
+                        {/* Icon */}
+                        <div className="w-9 h-9 bg-slate-100 rounded-md shrink-0" />
+                      </div>
+
+                      {/* Analysis Date */}
+                      <div className="flex items-center gap-2 mt-5">
+                        <div className="h-3 w-3 bg-slate-200 rounded-full" />
+                        <div className="h-3 w-28 bg-slate-100 rounded" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : latestJobMatches.length === 0 ? (
+                /* Empty State */
+
+                <div className="border border-slate-200 rounded-lg p-6 text-center">
+                  <IoSearchOutline
+                    size={30}
+                    className="mx-auto text-slate-400 mb-2"
+                  />
+
+                  <h3 className="font-medium text-slate-800">
+                    No Job Matches Yet
+                  </h3>
+
+                  <p className="text-sm text-slate-500 mt-1">
+                    Analyze a job description to see your latest job matches
+                    here.
+                  </p>
+
+                  <button
+                    onClick={() => navigate("/analyze-job")}
+                    className="mt-4 px-4 py-2 rounded-md bg-blue-600 text-white text-sm hover:bg-blue-700"
+                  >
+                    Analyze a Job
+                  </button>
+                </div>
+              ) : (
+                /* Job Records */
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {latestJobMatches.map((job) => (
+                    <div
+                      key={job.id}
+                      onClick={() => navigate(`/job-analysis/${job.id}`)}
+                      className="border border-slate-200 rounded-lg p-3 hover:shadow-md hover:border-blue-300 duration-200 cursor-pointer"
+                    >
+                      {/* Job Header */}
+
+                      <div className="flex justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 className="font-medium truncate">
+                            {job.jobTitle || "Untitled Position"}
+                          </h3>
+
+                          <p className="text-xs text-slate-500 mt-1">
+                            {job.company || "Company not specified"}
+                          </p>
+                        </div>
+
+                        <span className="shrink-0 text-blue-600 bg-blue-50 rounded-md p-2">
+                          <BiAnalyse size={18} />
+                        </span>
+                      </div>
+
+                      {/* Analysis Date */}
+
+                      <div className="flex items-center gap-1 mt-4 text-xs text-slate-500">
+                        <RxUpdate />
+
+                        <span>
+                          Analyzed on {formatUpdatedAt(job.createdAt)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
           {/* ================= RIGHT SECTION ================= */}
+
           <div className="w-full max-w-sm lg:max-w-none">
             {/* ================= QUICK ACTIONS ================= */}
+
             <div className="border border-slate-200 rounded-lg p-4 sm:p-5 shadow-sm">
               <h2 className="text-lg sm:text-xl font-medium mb-4">
                 Quick Actions
