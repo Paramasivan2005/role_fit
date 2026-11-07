@@ -8,23 +8,23 @@ datasource db {
 }
 
 model User {
-  id            String   @id
+  id            String  @id
   name          String
-  email         String   @unique
-  emailVerified Boolean  @default(false)
+  email         String  @unique
+  emailVerified Boolean @default(false)
   image         String?
 
-  phone         String?
-  location      String?
+  phone    String?
+  location String?
 
-  createdAt     DateTime
-  updatedAt     DateTime
+  createdAt DateTime
+  updatedAt DateTime
 
-  sessions  Session[]
-  accounts  Account[]
-  resumes   Resume[]
-  jobAnalyses JobAnalysis[]
-
+  sessions          Session[]
+  accounts          Account[]
+  resumes           Resume[]
+  jobAnalyses       JobAnalysis[]
+  notifications     Notification[]
   favoriteTemplates FavoriteTemplate[]
 
   @@map("user")
@@ -115,7 +115,7 @@ model Resume {
   originalUrl    String?
   editedUrl      String?
   fileName       String?
-  format         String?  // "pdf" or "docx"
+  format         String? // "pdf" or "docx"
   jobDescription String?  @db.Text
   atsScore       Int?
   createdAt      DateTime @default(now())
@@ -137,7 +137,7 @@ model JobAnalysis {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@map("job_analyses")
@@ -154,4 +154,21 @@ model FavoriteTemplate {
 
   @@unique([userId, templateId])
   @@index([templateId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  message   String   @db.Text
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, isRead])
+  @@map("notifications")
 }

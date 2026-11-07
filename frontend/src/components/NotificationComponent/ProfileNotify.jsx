@@ -1,3 +1,4 @@
+
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import axios from "axios";
@@ -20,6 +21,28 @@ import defaultUser from "../../assets/user.png";
 
 // IMPORTANT: Change this path if your service file is located elsewhere.
 import notificationService from "../../services/notification.service.js";
+
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import { IoIosNotificationsOutline } from "react-icons/io";
+import { IoSearch } from "react-icons/io5";
+import { IoPersonOutline } from "react-icons/io5";
+import { IoDocumentTextOutline } from "react-icons/io5";
+import { IoSettingsOutline } from "react-icons/io5";
+import { IoHelpCircleOutline } from "react-icons/io5";
+import { IoLogOutOutline } from "react-icons/io5";
+
+import { authClient } from "../../lib/auth-client";
+import { LoaderCircle } from "lucide-react";
+import defaultUser from "../../assets/user.png";
+
+import { useNavigate } from "react-router-dom";
+import notificationService from "../../services/notification.service";
 
 const ProfileNotify = () => {
   const navigate = useNavigate();
@@ -55,14 +78,7 @@ const ProfileNotify = () => {
         notificationService.getUnreadCount(),
       ]);
 
-      const notificationData = notificationResponse.data;
-
-      setNotifications(
-        Array.isArray(notificationData)
-          ? notificationData
-          : notificationData?.notifications || [],
-      );
-
+      setNotifications(notificationResponse.data || []);
       setUnreadCount(countResponse.unreadCount || 0);
     } catch (error) {
       console.error("Fetch notifications error:", error);
@@ -102,6 +118,9 @@ const ProfileNotify = () => {
   }, []);
 
   // ================= INITIAL FETCH + AUTO REFRESH =================
+
+
+  // Initial fetch + automatic refresh every 30 seconds
 
   useEffect(() => {
     fetchNotifications(true);
@@ -156,17 +175,21 @@ const ProfileNotify = () => {
   const handleNotification = () => {
     setIsNotificationOpen((prev) => !prev);
     setIsProfileOpen(false);
+
+    if (willOpen) {
+      fetchNotifications(true);
+    }
   };
 
+  // Profile dropdown
   const handleProfile = () => {
     setIsProfileOpen((prev) => !prev);
     setIsNotificationOpen(false);
   };
 
-  // ================= MARK INDIVIDUAL AS READ =================
-
+  // Mark individual notification as read
   const handleMarkAsRead = async (notification) => {
-    if (!notification?.id || readingId) return;
+    if (!notification?.id) return;
 
     try {
       if (!notification.isRead) {
@@ -176,7 +199,9 @@ const ProfileNotify = () => {
 
         setNotifications((prev) =>
           prev.map((item) =>
-            item.id === notification.id ? { ...item, isRead: true } : item,
+            item.id === notification.id
+              ? { ...item, isRead: true }
+              : item,
           ),
         );
 
@@ -387,24 +412,16 @@ const ProfileNotify = () => {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
                               <p className="text-sm font-medium text-slate-800">
-                                {notification.title || "Notification"}
+                                {notification.title}
                               </p>
 
                               {!notification.isRead && (
-                                <span
-                                  className="w-2 h-2 mt-1.5 rounded-full
-                                bg-blue-600 shrink-0"
-                                />
+                                <span className="shrink-0 w-2 h-2 rounded-full bg-blue-600 mt-1.5" />
                               )}
                             </div>
 
-                            <p
-                              className="text-xs text-slate-500 mt-0.5
-                            line-clamp-2"
-                            >
-                              {notification.message ||
-                                notification.description ||
-                                ""}
+                            <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">
+                              {notification.message}
                             </p>
 
                             <span className="text-[11px] text-slate-400 mt-1 block">
@@ -527,7 +544,10 @@ const ProfileNotify = () => {
                       rounded-lg text-sm text-slate-700
                       hover:bg-slate-50 cursor-pointer duration-150"
                     >
-                      <IoSettingsOutline size={19} className="text-slate-500" />
+                      <IoSettingsOutline
+                        size={19}
+                        className="text-slate-500"
+                      />
                       <span>Settings</span>
                     </button>
                   </div>
