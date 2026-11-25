@@ -1,7 +1,6 @@
-
 import React from "react";
 
-const PersonalInfoForm = ({ personalInfo, onFieldChange }) => {
+const PersonalInfoForm = ({ personalInfo = {}, onFieldChange }) => {
   const fields = [
     {
       name: "fullName",
@@ -41,8 +40,14 @@ const PersonalInfoForm = ({ personalInfo, onFieldChange }) => {
     },
     {
       name: "portfolio",
-      label: "Portfolio / GitHub",
-      placeholder: "Enter your portfolio or GitHub URL",
+      label: "Portfolio",
+      placeholder: "Enter your portfolio URL",
+      type: "url",
+    },
+    {
+      name: "github",
+      label: "GitHub",
+      placeholder: "Enter your GitHub URL",
       type: "url",
     },
   ];
@@ -53,6 +58,7 @@ const PersonalInfoForm = ({ personalInfo, onFieldChange }) => {
         <h3 className="text-lg font-semibold text-gray-800">
           Personal Information
         </h3>
+
         <p className="text-sm text-gray-500 mt-1">
           Enter your basic contact and professional details.
         </p>
@@ -66,7 +72,7 @@ const PersonalInfoForm = ({ personalInfo, onFieldChange }) => {
 
           <input
             type={field.type}
-            value={personalInfo[field.name]}
+            value={personalInfo[field.name] ?? ""}
             onChange={(event) =>
               onFieldChange(field.name, event.target.value)
             }

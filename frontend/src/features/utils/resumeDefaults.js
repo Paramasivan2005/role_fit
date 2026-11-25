@@ -7,16 +7,17 @@ export const initialResume = {
         location: "",
         linkedin: "",
         portfolio: "",
+        github: "",
     },
     summary: "",
 
-    skills: [],
+    skills: "",
 
     projects: [],
 
     education: [],
 
-    experience: [],
+    workExperience: [],
 
     certifications: [],
 

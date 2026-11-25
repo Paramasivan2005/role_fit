@@ -66,9 +66,15 @@ const ProjectsForm = ({
               onChange={(e) =>
                 onProjectChange(index, "description", e.target.value)
               }
-              placeholder="Describe your project and your contributions..."
+              placeholder={
+                "Developed a responsive user interface.\nBuilt REST APIs using Node.js.\nIntegrated PostgreSQL database."
+              }
               className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             />
+
+            <p className="text-xs text-gray-500 mt-2">
+              Press Enter to add the next bullet point.
+            </p>
           </div>
         </div>
       ))}

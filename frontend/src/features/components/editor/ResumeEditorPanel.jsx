@@ -17,47 +17,81 @@ import CertificationsForm from "./CertificationsForm";
 import AddSectionModal from "./AddSectionModal";
 
 const ResumeEditorPanel = ({
-  personalInfo,
+  // Personal information
+  personalInfo = {},
   onPersonalInfoChange,
-  summary,
+
+  // Summary
+  summary = "",
   onSummaryChange,
-  skills,
+
+  // Skills
+  skills = "",
   onSkillsChange,
-  projects,
+
+  // Projects
+  projects = [],
   onProjectChange,
   onAddProject,
   onRemoveProject,
-  education,
+
+  // Education
+  education = [],
   onEducationChange,
   onAddEducation,
   onRemoveEducation,
-  customSections,
-  onAddCustomSection,
-  customSectionData,
-  onCustomSectionChange,
-  workExperience,
+
+  // Work Experience
+  workExperience = [],
   onWorkExperienceChange,
   onAddWorkExperience,
   onRemoveWorkExperience,
 
-  certifications,
+  // Certifications
+  certifications = [],
   onCertificationChange,
   onAddCertification,
   onRemoveCertification,
-}) => {
-  const [activeSection, setActiveSection] = useState("Personal Info");
 
+  // Custom sections
+  customSections = [],
+  onAddCustomSection,
+  customSectionData = {},
+  onCustomSectionChange,
+
+  // Section navigation
+  sectionOrder = [],
+  onReorderSections,
+  onRemoveSection,
+}) => {
+  // Active section
+  const [activeSection, setActiveSection] = useState(sectionOrder[0] || "");
+
+  // Add section modal
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Add custom section
+  // Add or restore section
   const handleAddSection = (section) => {
-    onAddCustomSection(section);
+    if (!section) return;
+
+    onAddCustomSection?.(section);
 
     setActiveSection(section);
     setIsModalOpen(false);
   };
 
-  // Display selected form
+  // Remove section
+  const handleSectionRemove = (section) => {
+    const remainingSections = sectionOrder.filter((item) => item !== section);
+
+    if (activeSection === section) {
+      setActiveSection(remainingSections[0] || "");
+    }
+
+    onRemoveSection?.(section);
+  };
+
+  // Render active form
   const renderActiveForm = () => {
     switch (activeSection) {
       case "Personal Info":
@@ -117,20 +151,41 @@ const ResumeEditorPanel = ({
         );
 
       default:
+        if (!activeSection) {
+          return (
+            <div className="rounded-lg border border-dashed border-gray-300 p-8 text-center">
+              <p className="text-sm text-gray-500">No section selected.</p>
+              <p className="text-xs text-gray-400 mt-1">
+                Add a section to continue building your resume.
+              </p>
+            </div>
+          );
+        }
+
         return (
           <DynamicSectionForm
             sectionTitle={activeSection}
             sectionData={customSectionData[activeSection] || {}}
             onFieldChange={(field, value) =>
-              onCustomSectionChange(activeSection, field, value)
+              onCustomSectionChange?.(activeSection, field, value)
             }
           />
         );
     }
   };
 
+  // Continue to next section
+  const handleContinue = () => {
+    const currentIndex = sectionOrder.indexOf(activeSection);
+
+    if (currentIndex !== -1 && currentIndex < sectionOrder.length - 1) {
+      setActiveSection(sectionOrder[currentIndex + 1]);
+    }
+  };
+
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      {/* HEADER */}
       <div className="mb-6">
         <h2 className="text-xl font-semibold text-gray-800">
           Edit Your Resume
@@ -141,13 +196,17 @@ const ResumeEditorPanel = ({
         </p>
       </div>
 
+      {/* SECTION NAVIGATION */}
       <SectionNavigation
         activeSection={activeSection}
         onSectionChange={setActiveSection}
-        customSections={customSections}
+        sections={sectionOrder}
+        onReorderSections={onReorderSections}
+        onRemoveSection={handleSectionRemove}
       />
 
-      <div className="mb-6">
+      {/* ADD SECTION BUTTON */}
+      <div className="mb-6 mt-4">
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
@@ -157,21 +216,31 @@ const ResumeEditorPanel = ({
         </button>
       </div>
 
+      {/* ACTIVE FORM */}
       <div className="min-h-87.5">{renderActiveForm()}</div>
 
-      <div className="flex justify-end mt-6">
-        <button
-          type="button"
-          className="px-6 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition"
-        >
-          Continue
-        </button>
-      </div>
+      {/* FOOTER */}
+      {sectionOrder.length > 0 && (
+        <div className="flex justify-end mt-6">
+          <button
+            type="button"
+            onClick={handleContinue}
+            disabled={
+              sectionOrder.indexOf(activeSection) === sectionOrder.length - 1
+            }
+            className="px-6 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Continue
+          </button>
+        </div>
+      )}
 
+      {/* ADD SECTION MODAL */}
       <AddSectionModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onAddSection={handleAddSection}
+        existingSections={sectionOrder}
       />
     </div>
   );

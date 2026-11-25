@@ -19,7 +19,7 @@ const useResumeEditor = () => {
 
     // update personal information
     const updateSummary = (value) => {
-        sections((prev) => ({
+        setResume((prev)=>({
             ...prev,
             summary: value,
         }));

@@ -71,6 +71,7 @@ const router = createBrowserRouter(
           <Route path="analyze-job" element={<AnalyzeJob />} />
           <Route path="cover-letter" element={<CoverLetter />} />
           <Route path="resume-builder" element={<ResumeEditorPage />} />
+          <Route path="resume-builder/:templateId" element={<ResumeEditorPage />}/>
         </Route>
       </Route>
     </Route>,
