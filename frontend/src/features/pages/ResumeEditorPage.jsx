@@ -1,5 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import {
+  captureResumePreview,
+  exportManualResumePdf,
+} from "../../services/resumeEditor/manualResumeService";
 
 // Layout components
 import EditorHeader from "../components/layouts/EditorHeader";
@@ -22,6 +26,8 @@ const DEFAULT_SECTIONS = [
   "Work Experience",
   "Certifications",
 ];
+
+const DRAFT_STORAGE_KEY = "rolefit_manual_resume_draft_v1";
 
 const createEmptyProject = () => ({
   id: Date.now() + Math.random(),
@@ -60,50 +66,95 @@ const createEmptyCertification = () => ({
   credentialUrl: "",
 });
 
+const createInitialResumeData = () => ({
+  personalInfo: {
+    fullName: "",
+    professionalTitle: "",
+    email: "",
+    phone: "",
+    location: "",
+    linkedin: "",
+    portfolio: "",
+    github: "",
+  },
+  summary: "",
+  skills: "",
+  projects: [createEmptyProject()],
+  education: [createEmptyEducation()],
+  workExperience: [createEmptyWorkExperience()],
+  certifications: [createEmptyCertification()],
+});
+
+// Read saved draft safely
+const getSavedDraft = () => {
+  try {
+    const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
+
+    return savedDraft ? JSON.parse(savedDraft) : null;
+  } catch (error) {
+    console.error("Failed to retrieve resume draft:", error);
+    return null;
+  }
+};
+
 const ResumeEditorPage = () => {
+  const [isExporting, setIsExporting] = useState(false);
   const location = useLocation();
 
-  const selectedTemplate = location.state?.template;
+  // Read the draft only once when the editor mounts
+  const [initialDraft] = useState(() => getSavedDraft());
+
+  // Restore the selected template or use the newly selected template
+  const [selectedTemplate] = useState(
+    () => location.state?.template || initialDraft?.selectedTemplate || null,
+  );
 
   // Main resume state
-  const [resumeData, setResumeData] = useState({
-    personalInfo: {
-      fullName: "",
-      professionalTitle: "",
-      email: "",
-      phone: "",
-      location: "",
-      linkedin: "",
-      portfolio: "",
-      github: "",
-    },
-
-    summary: "",
-    skills: "",
-
-    projects: [createEmptyProject()],
-    education: [createEmptyEducation()],
-    workExperience: [createEmptyWorkExperience()],
-    certifications: [createEmptyCertification()],
-  });
+  const [resumeData, setResumeData] = useState(
+    () => initialDraft?.resumeData || createInitialResumeData(),
+  );
 
   // Custom sections
-  const [customSections, setCustomSections] = useState([]);
-  const [customSectionData, setCustomSectionData] = useState({});
+  const [customSections, setCustomSections] = useState(
+    () => initialDraft?.customSections || [],
+  );
 
-  // Maintain section order in parent component
-  const [sectionOrder, setSectionOrder] = useState([...DEFAULT_SECTIONS]);
+  const [customSectionData, setCustomSectionData] = useState(
+    () => initialDraft?.customSectionData || {},
+  );
+
+  // Section ordering
+  const [sectionOrder, setSectionOrder] = useState(
+    () => initialDraft?.sectionOrder || [...DEFAULT_SECTIONS],
+  );
+
+  // Auto-save status
+  const [saveStatus, setSaveStatus] = useState("Saved");
 
   // Reorder sections
   const handleReorderSections = (newOrder) => {
     setSectionOrder([...newOrder]);
+  };
+// handle download pdf
+  const handleDownloadPdf = async () => {
+    try {
+      setIsExporting(true);
+
+      const resumePayload = captureResumePreview();
+
+      await exportManualResumePdf(resumePayload);
+    } catch (error) {
+      console.error("PDF export failed:", error);
+      window.alert(error.message || "Failed to download resume PDF.");
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   // Remove section
   const handleRemoveSection = (section) => {
     setSectionOrder((prev) => prev.filter((item) => item !== section));
 
-    // Remove from custom section list only
     // Resume data is preserved
     if (!DEFAULT_SECTIONS.includes(section)) {
       setCustomSections((prev) => prev.filter((item) => item !== section));
@@ -142,12 +193,7 @@ const ResumeEditorPage = () => {
     setResumeData((prev) => ({
       ...prev,
       projects: prev.projects.map((project, i) =>
-        i === index
-          ? {
-              ...project,
-              [field]: value,
-            }
-          : project,
+        i === index ? { ...project, [field]: value } : project,
       ),
     }));
   };
@@ -171,12 +217,7 @@ const ResumeEditorPage = () => {
     setResumeData((prev) => ({
       ...prev,
       education: prev.education.map((item, i) =>
-        i === index
-          ? {
-              ...item,
-              [field]: value,
-            }
-          : item,
+        i === index ? { ...item, [field]: value } : item,
       ),
     }));
   };
@@ -200,12 +241,7 @@ const ResumeEditorPage = () => {
     setResumeData((prev) => ({
       ...prev,
       workExperience: prev.workExperience.map((item, i) =>
-        i === index
-          ? {
-              ...item,
-              [field]: value,
-            }
-          : item,
+        i === index ? { ...item, [field]: value } : item,
       ),
     }));
   };
@@ -229,12 +265,7 @@ const ResumeEditorPage = () => {
     setResumeData((prev) => ({
       ...prev,
       certifications: prev.certifications.map((item, i) =>
-        i === index
-          ? {
-              ...item,
-              [field]: value,
-            }
-          : item,
+        i === index ? { ...item, [field]: value } : item,
       ),
     }));
   };
@@ -257,18 +288,15 @@ const ResumeEditorPage = () => {
   const handleAddCustomSection = (section) => {
     if (!section) return;
 
-    // Add or restore section in navigation
     setSectionOrder((prev) =>
       prev.includes(section) ? prev : [...prev, section],
     );
 
-    // Add custom sections separately
     if (!DEFAULT_SECTIONS.includes(section)) {
       setCustomSections((prev) =>
         prev.includes(section) ? prev : [...prev, section],
       );
 
-      // Preserve existing data if section was removed earlier
       setCustomSectionData((prev) => ({
         ...prev,
         [section]: prev[section] || {
@@ -289,17 +317,64 @@ const ResumeEditorPage = () => {
     }));
   };
 
+  // AUTO-SAVE DRAFT
+  useEffect(() => {
+    const draft = {
+      resumeData,
+      customSections,
+      customSectionData,
+      sectionOrder,
+      selectedTemplate,
+      updatedAt: new Date().toISOString(),
+    };
+
+    setSaveStatus("Saving...");
+
+    const timeoutId = setTimeout(() => {
+      try {
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+
+        setSaveStatus("Saved");
+      } catch (error) {
+        console.error("Failed to save resume draft:", error);
+        setSaveStatus("Save failed");
+      }
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [
+    resumeData,
+    customSections,
+    customSectionData,
+    sectionOrder,
+    selectedTemplate,
+  ]);
+
+  // Render
   return (
     <div className="md:ml-18 lg:ml-64 min-h-screen bg-gray-100">
-      {/* Page Header */}
-      <EditorHeader />
+      <EditorHeader 
+      onDownload={handleDownloadPdf}
+      isExporting={isExporting}
+      />
 
-      {/* Editor Toolbar */}
       <div className="px-6 pt-6">
         <EditorToolbar />
+
+        {/* Auto-save status */}
+        <div className="mt-2 flex justify-end">
+          <span
+            className={`text-xs ${
+              saveStatus === "Save failed" ? "text-red-600" : "text-gray-500"
+            }`}
+          >
+            {saveStatus === "Saving..." && "Saving draft..."}
+            {saveStatus === "Saved" && "✓ Draft saved"}
+            {saveStatus === "Save failed" && "Draft could not be saved"}
+          </span>
+        </div>
       </div>
 
-      {/* Main Editor Layout */}
       <EditorLayout
         editorPanel={
           <ResumeEditorPanel

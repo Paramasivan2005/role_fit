@@ -12,6 +12,7 @@ import profileRoute from "./routes/profile.routes.js";
 import aiAnalyzerRoute from "./routes/aiAnalyzer.routes.js";
 import analyzeJobRoutes from "./routes/analyzeJob.routes.js";
 import notificationRoutes from "./routes/notification.Route.js";
+import manualResumeRoutes from "./routes/manualResume.routes.js";
 
 const app = express();
 
@@ -33,17 +34,24 @@ app.use(cors(corsOptions));
 // Better Auth MUST come before body parsing
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
+// Manual Resume Export
+app.use(
+  "/api/manual-resume",
+  express.json({ limit: "3mb" }),
+  manualResumeRoutes
+);
+
+// General body parsing
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Routes
+// Existing Routes
 app.use("/", templateRoute);
 app.use("/", emailRoute);
 app.use("/api/ai-analyzer", aiAnalyzerRoute);
 app.use("/api", profileRoute);
 app.use("/api/analyze-job", analyzeJobRoutes);
 app.use("/api/notifications", notificationRoutes);
-
 
 export default app;
