@@ -1,4 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import {
+  captureResumePreview,
+  exportManualResumePdf,
+} from "../../services/resumeEditor/manualResumeService";
+
 // Layout components
 import EditorHeader from "../components/layouts/EditorHeader";
 import EditorLayout from "../components/layouts/EditorLayout";
@@ -10,266 +16,370 @@ import ResumeEditorPanel from "../components/editor/ResumeEditorPanel";
 // Preview components
 import ResumePreviewPanel from "../components/editor/ResumePreviewPanel";
 
+// Default resume sections
+const DEFAULT_SECTIONS = [
+  "Personal Info",
+  "Summary",
+  "Skills",
+  "Projects",
+  "Education",
+  "Work Experience",
+  "Certifications",
+];
+
+const DRAFT_STORAGE_KEY = "rolefit_manual_resume_draft_v1";
+
+const createEmptyProject = () => ({
+  id: Date.now() + Math.random(),
+  projectName: "",
+  technologies: "",
+  description: "",
+  githubUrl: "",
+  liveDemoUrl: "",
+});
+
+const createEmptyEducation = () => ({
+  id: Date.now() + Math.random(),
+  degree: "",
+  institution: "",
+  location: "",
+  startYear: "",
+  endYear: "",
+  grade: "",
+});
+
+const createEmptyWorkExperience = () => ({
+  id: Date.now() + Math.random(),
+  jobTitle: "",
+  company: "",
+  location: "",
+  startDate: "",
+  endDate: "",
+  responsibilities: "",
+});
+
+const createEmptyCertification = () => ({
+  id: Date.now() + Math.random(),
+  certificateName: "",
+  issuingOrganization: "",
+  issueDate: "",
+  credentialUrl: "",
+});
+
+const createInitialResumeData = () => ({
+  personalInfo: {
+    fullName: "",
+    professionalTitle: "",
+    email: "",
+    phone: "",
+    location: "",
+    linkedin: "",
+    portfolio: "",
+    github: "",
+  },
+  summary: "",
+  skills: "",
+  projects: [createEmptyProject()],
+  education: [createEmptyEducation()],
+  workExperience: [createEmptyWorkExperience()],
+  certifications: [createEmptyCertification()],
+});
+
+// Read saved draft safely
+const getSavedDraft = () => {
+  try {
+    const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
+
+    return savedDraft ? JSON.parse(savedDraft) : null;
+  } catch (error) {
+    console.error("Failed to retrieve resume draft:", error);
+    return null;
+  }
+};
+
 const ResumeEditorPage = () => {
-  // central resume data
-  const [resumeData, setResumeData] = useState({
-    personalInfo: {
-      fullName: "",
-      professionalTitle: "",
-      email: "",
-      phone: "",
-      location: "",
-      linkedin: "",
-      portfolio: "",
-    },
+  const [isExporting, setIsExporting] = useState(false);
+  const location = useLocation();
 
-    summary: "",
-    skills: "",
+  // Read the draft only once when the editor mounts
+  const [initialDraft] = useState(() => getSavedDraft());
 
-    projects: [
-      {
-        id: 1,
-        projectName: "",
-        technologies: "",
-        description: "",
-        githubUrl: "",
-        liveDemoUrl: "",
-      },
-    ],
+  // Restore the selected template or use the newly selected template
+  const [selectedTemplate] = useState(
+    () => location.state?.template || initialDraft?.selectedTemplate || null,
+  );
 
-    education: [
-      {
-        id: 1,
-        degree: "",
-        institution: "",
-        location: "",
-        startYear: "",
-        endYear: "",
-        grade: "",
-      },
-    ],
-    workExperience: [
-      {
-        id: 1,
-        jobTitle: "",
-        company: "",
-        location: "",
-        startDate: "",
-        endDate: "",
-        responsibilities: "",
-      },
-    ],
+  // Main resume state
+  const [resumeData, setResumeData] = useState(
+    () => initialDraft?.resumeData || createInitialResumeData(),
+  );
 
-    certifications: [
-      {
-        id: 1,
-        certificateName: "",
-        issuingOrganization: "",
-        issueDate: "",
-        credentialUrl: "",
-      },
-    ],
-  });
+  // Custom sections
+  const [customSections, setCustomSections] = useState(
+    () => initialDraft?.customSections || [],
+  );
 
-  const [customSections, setCustomSections] = useState([]);
-  const [customSectionData, setCustomSectionData] = useState({});
+  const [customSectionData, setCustomSectionData] = useState(
+    () => initialDraft?.customSectionData || {},
+  );
 
-  const handlePersonalInfoChage = (field, value) => {
-    setResumeData((previousData) => ({
-      ...previousData,
+  // Section ordering
+  const [sectionOrder, setSectionOrder] = useState(
+    () => initialDraft?.sectionOrder || [...DEFAULT_SECTIONS],
+  );
+
+  // Auto-save status
+  const [saveStatus, setSaveStatus] = useState("Saved");
+
+  // Reorder sections
+  const handleReorderSections = (newOrder) => {
+    setSectionOrder([...newOrder]);
+  };
+// handle download pdf
+  const handleDownloadPdf = async () => {
+    try {
+      setIsExporting(true);
+
+      const resumePayload = captureResumePreview();
+
+      await exportManualResumePdf(resumePayload);
+    } catch (error) {
+      console.error("PDF export failed:", error);
+      window.alert(error.message || "Failed to download resume PDF.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  // Remove section
+  const handleRemoveSection = (section) => {
+    setSectionOrder((prev) => prev.filter((item) => item !== section));
+
+    // Resume data is preserved
+    if (!DEFAULT_SECTIONS.includes(section)) {
+      setCustomSections((prev) => prev.filter((item) => item !== section));
+    }
+  };
+
+  // PERSONAL INFORMATION
+  const handlePersonalInfoChange = (field, value) => {
+    setResumeData((prev) => ({
+      ...prev,
       personalInfo: {
-        ...previousData.personalInfo,
+        ...prev.personalInfo,
         [field]: value,
       },
     }));
   };
 
-  const handleCustomSectionChange = (section, field, value) => {
-    setCustomSectionData((previousData) => ({
-      ...previousData,
-      [section]: {
-        ...previousData[section],
-        [field]: value,
-      },
-    }));
-  };
-
+  // SUMMARY
   const handleSummaryChange = (value) => {
-    setResumeData((previousData) => ({
-      ...previousData,
+    setResumeData((prev) => ({
+      ...prev,
       summary: value,
     }));
   };
 
+  // SKILLS
   const handleSkillsChange = (value) => {
-    setResumeData((previousData) => ({
-      ...previousData,
+    setResumeData((prev) => ({
+      ...prev,
       skills: value,
     }));
   };
 
+  // PROJECTS
   const handleProjectChange = (index, field, value) => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      projects: previousData.projects.map((project, i) =>
+    setResumeData((prev) => ({
+      ...prev,
+      projects: prev.projects.map((project, i) =>
         i === index ? { ...project, [field]: value } : project,
       ),
     }));
   };
 
   const handleAddProject = () => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      projects: [
-        ...previousData.projects,
-        {
-          id: Date.now(),
-          projectName: "",
-          technologies: "",
-          description: "",
-          githubUrl: "",
-          liveDemoUrl: "",
-        },
-      ],
+    setResumeData((prev) => ({
+      ...prev,
+      projects: [...prev.projects, createEmptyProject()],
     }));
   };
 
   const handleRemoveProject = (index) => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      projects: previousData.projects.filter((_, i) => i !== index),
+    setResumeData((prev) => ({
+      ...prev,
+      projects: prev.projects.filter((_, i) => i !== index),
     }));
   };
 
+  // EDUCATION
   const handleEducationChange = (index, field, value) => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      education: previousData.education.map((item, i) =>
+    setResumeData((prev) => ({
+      ...prev,
+      education: prev.education.map((item, i) =>
         i === index ? { ...item, [field]: value } : item,
       ),
     }));
   };
 
   const handleAddEducation = () => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      education: [
-        ...previousData.education,
-        {
-          id: Date.now(),
-          degree: "",
-          institution: "",
-          location: "",
-          startYear: "",
-          endYear: "",
-          grade: "",
-        },
-      ],
+    setResumeData((prev) => ({
+      ...prev,
+      education: [...prev.education, createEmptyEducation()],
     }));
   };
 
   const handleRemoveEducation = (index) => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      education: previousData.education.filter((_, i) => i !== index),
+    setResumeData((prev) => ({
+      ...prev,
+      education: prev.education.filter((_, i) => i !== index),
     }));
   };
 
-  const handleAddCustomSection = (section) => {
-    setCustomSections((previousSections) => {
-      if (previousSections.includes(section)) {
-        return previousSections;
-      }
-
-      return [...previousSections, section];
-    });
-  };
-
-  // work experience handler
+  // WORK EXPERIENCE
   const handleWorkExperienceChange = (index, field, value) => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      workExperience: previousData.workExperience.map((item, i) =>
+    setResumeData((prev) => ({
+      ...prev,
+      workExperience: prev.workExperience.map((item, i) =>
         i === index ? { ...item, [field]: value } : item,
       ),
     }));
   };
 
   const handleAddWorkExperience = () => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      workExperience: [
-        ...previousData.workExperience,
-        {
-          id: Date.now(),
-          jobTitle: "",
-          company: "",
-          location: "",
-          startDate: "",
-          endDate: "",
-          responsibilities: "",
-        },
-      ],
+    setResumeData((prev) => ({
+      ...prev,
+      workExperience: [...prev.workExperience, createEmptyWorkExperience()],
     }));
   };
 
   const handleRemoveWorkExperience = (index) => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      workExperience: previousData.workExperience.filter((_, i) => i !== index),
+    setResumeData((prev) => ({
+      ...prev,
+      workExperience: prev.workExperience.filter((_, i) => i !== index),
     }));
   };
 
-  // Add Certifications handlers
-
+  // CERTIFICATIONS
   const handleCertificationChange = (index, field, value) => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      certifications: previousData.certifications.map((item, i) =>
+    setResumeData((prev) => ({
+      ...prev,
+      certifications: prev.certifications.map((item, i) =>
         i === index ? { ...item, [field]: value } : item,
       ),
     }));
   };
 
   const handleAddCertification = () => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      certifications: [
-        ...previousData.certifications,
-        {
-          id: Date.now(),
-          certificateName: "",
-          issuingOrganization: "",
-          issueDate: "",
-          credentialUrl: "",
-        },
-      ],
+    setResumeData((prev) => ({
+      ...prev,
+      certifications: [...prev.certifications, createEmptyCertification()],
     }));
   };
 
   const handleRemoveCertification = (index) => {
-    setResumeData((previousData) => ({
-      ...previousData,
-      certifications: previousData.certifications.filter((_, i) => i !== index),
+    setResumeData((prev) => ({
+      ...prev,
+      certifications: prev.certifications.filter((_, i) => i !== index),
     }));
   };
 
+  // CUSTOM SECTIONS
+  const handleAddCustomSection = (section) => {
+    if (!section) return;
+
+    setSectionOrder((prev) =>
+      prev.includes(section) ? prev : [...prev, section],
+    );
+
+    if (!DEFAULT_SECTIONS.includes(section)) {
+      setCustomSections((prev) =>
+        prev.includes(section) ? prev : [...prev, section],
+      );
+
+      setCustomSectionData((prev) => ({
+        ...prev,
+        [section]: prev[section] || {
+          title: "",
+          description: "",
+        },
+      }));
+    }
+  };
+
+  const handleCustomSectionChange = (section, field, value) => {
+    setCustomSectionData((prev) => ({
+      ...prev,
+      [section]: {
+        ...(prev[section] || {}),
+        [field]: value,
+      },
+    }));
+  };
+
+  // AUTO-SAVE DRAFT
+  useEffect(() => {
+    const draft = {
+      resumeData,
+      customSections,
+      customSectionData,
+      sectionOrder,
+      selectedTemplate,
+      updatedAt: new Date().toISOString(),
+    };
+
+    setSaveStatus("Saving...");
+
+    const timeoutId = setTimeout(() => {
+      try {
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+
+        setSaveStatus("Saved");
+      } catch (error) {
+        console.error("Failed to save resume draft:", error);
+        setSaveStatus("Save failed");
+      }
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [
+    resumeData,
+    customSections,
+    customSectionData,
+    sectionOrder,
+    selectedTemplate,
+  ]);
+
+  // Render
   return (
     <div className="md:ml-18 lg:ml-64 min-h-screen bg-gray-100">
-      {/* Page Header */}
-      <EditorHeader />
+      <EditorHeader 
+      onDownload={handleDownloadPdf}
+      isExporting={isExporting}
+      />
 
-      {/* Editor Toolbar */}
       <div className="px-6 pt-6">
         <EditorToolbar />
+
+        {/* Auto-save status */}
+        <div className="mt-2 flex justify-end">
+          <span
+            className={`text-xs ${
+              saveStatus === "Save failed" ? "text-red-600" : "text-gray-500"
+            }`}
+          >
+            {saveStatus === "Saving..." && "Saving draft..."}
+            {saveStatus === "Saved" && "✓ Draft saved"}
+            {saveStatus === "Save failed" && "Draft could not be saved"}
+          </span>
+        </div>
       </div>
 
-      {/* Main Editor Layout */}
       <EditorLayout
         editorPanel={
           <ResumeEditorPanel
             personalInfo={resumeData.personalInfo}
-            onPersonalInfoChange={handlePersonalInfoChage}
+            onPersonalInfoChange={handlePersonalInfoChange}
             summary={resumeData.summary}
             onSummaryChange={handleSummaryChange}
             skills={resumeData.skills}
@@ -282,10 +392,6 @@ const ResumeEditorPage = () => {
             onEducationChange={handleEducationChange}
             onAddEducation={handleAddEducation}
             onRemoveEducation={handleRemoveEducation}
-            customSections={customSections}
-            onAddCustomSection={handleAddCustomSection}
-            customSectionData={customSectionData}
-            onCustomSectionChange={handleCustomSectionChange}
             workExperience={resumeData.workExperience}
             onWorkExperienceChange={handleWorkExperienceChange}
             onAddWorkExperience={handleAddWorkExperience}
@@ -294,18 +400,28 @@ const ResumeEditorPage = () => {
             onCertificationChange={handleCertificationChange}
             onAddCertification={handleAddCertification}
             onRemoveCertification={handleRemoveCertification}
+            customSections={customSections}
+            onAddCustomSection={handleAddCustomSection}
+            customSectionData={customSectionData}
+            onCustomSectionChange={handleCustomSectionChange}
+            sectionOrder={sectionOrder}
+            onReorderSections={handleReorderSections}
+            onRemoveSection={handleRemoveSection}
           />
         }
         previewPanel={
           <ResumePreviewPanel
+            template={selectedTemplate}
             personalInfo={resumeData.personalInfo}
             summary={resumeData.summary}
             skills={resumeData.skills}
             projects={resumeData.projects}
             education={resumeData.education}
-            customSectionData={customSectionData}
             workExperience={resumeData.workExperience}
             certifications={resumeData.certifications}
+            customSections={customSections}
+            customSectionData={customSectionData}
+            sectionOrder={sectionOrder}
           />
         }
       />

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import {
   FiArrowRight,
@@ -15,6 +16,7 @@ const Templates = () => {
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const [showFavorites, setShowFavorites] = useState(false);
 
@@ -124,6 +126,15 @@ const Templates = () => {
     } finally {
       setProcessingFavoriteId(null);
     }
+  };
+
+  // use template handler
+  const handleUseTemplate = (template) => {
+    navigate(`/resume-builder/${template.id}`, {
+      state: {
+        template,
+      },
+    });
   };
 
   // Favorite count
@@ -477,9 +488,7 @@ const Templates = () => {
                     {/* Action */}
                     <button
                       type="button"
-                      onClick={() => {
-                        window.open(fileUrl, "_blank", "noopener,noreferrer");
-                      }}
+                      onClick={() => handleUseTemplate(template)}
                       className="mt-5 flex w-full items-center justify-between rounded-xl bg-gray-950 px-4 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-amber-600 active:scale-[0.98]"
                     >
                       <span>Use This Template</span>

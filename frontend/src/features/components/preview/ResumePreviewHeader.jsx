@@ -9,6 +9,7 @@ const ResumePreviewHeader = ({ personalInfo }) => {
     location,
     linkedin,
     portfolio,
+    github,
   } = personalInfo;
 
   return (
@@ -36,7 +37,13 @@ const ResumePreviewHeader = ({ personalInfo }) => {
 
         {portfolio && (
           <a href={portfolio} target="_blank" rel="noreferrer">
-            Portfolio / GitHub
+            Portfolio
+          </a>
+        )}
+
+        {github && (
+          <a href={github} target="_blank" rel="noreferrer">
+            Github
           </a>
         )}
       </div>

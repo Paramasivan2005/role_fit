@@ -1,0 +1,56 @@
+
+.resume-preview-viewport {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+/* Hidden source used to measure resume content. */
+.resume-preview-source {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 794px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Container for generated A4 pages. */
+.resume-preview-pages {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+/* Each generated resume page. */
+.resume-preview-pages .resume-page {
+  flex: 0 0 auto;
+  width: 794px;
+  height: 1123px;
+  min-height: 1123px;
+  margin: 0;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  zoom: var(--resume-scale, 1);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Keep oversized individual entries visible instead of clipping them. */
+.resume-preview-pages .resume-page--expanded {
+  height: auto !important;
+  min-height: 1123px;
+  overflow: visible;
+}
