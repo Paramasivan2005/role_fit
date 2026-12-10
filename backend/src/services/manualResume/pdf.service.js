@@ -4,9 +4,9 @@ const A4_WIDTH_PX = 794;
 const A4_HEIGHT_PX = 1122; // A4 = 1122.5px, so 1122 avoids spill-over blank pages
 
 export const generateResumePdf = async ({ html, css: rawCss }) => {
-  // Remove @import (the font is loaded with a <link> tag below).
+  // Remove @import (fonts are loaded with a <link> tag below).
   // Safe for URLs that contain ";" inside url(...)
-  const css = rawCss.replace(/@import\s+url\([^)]*\)\s*;?/gi, "");
+  const css = (rawCss || "").replace(/@import\s+url\([^)]*\)\s*;?/gi, "");
 
   let browser;
 
@@ -32,7 +32,8 @@ export const generateResumePdf = async ({ html, css: rawCss }) => {
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    <!-- Template One: Montserrat | Template Two: Open Sans, Merriweather -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Open+Sans:wght@400;700&family=Merriweather:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
 
     <style>
       /* Minimal Tailwind-preflight-like reset so PDF matches the preview */
@@ -90,14 +91,21 @@ export const generateResumePdf = async ({ html, css: rawCss }) => {
 
     await page.emulateMedia({ media: "print" });
 
-    // Wait for fonts (Montserrat regular, bold, italic).
-    // If the server has no internet, continue with the fallback font.
+    // Wait for fonts of both templates.
+    // If the server has no internet, continue with the fallback fonts.
     await page.evaluate(async () => {
       try {
         await Promise.all([
+          // Template One
           document.fonts.load('400 11px "Montserrat"'),
           document.fonts.load('700 11px "Montserrat"'),
           document.fonts.load('italic 400 11px "Montserrat"'),
+          // Template Two
+          document.fonts.load('400 11px "Open Sans"'),
+          document.fonts.load('700 11px "Open Sans"'),
+          document.fonts.load('400 11px "Merriweather"'),
+          document.fonts.load('700 11px "Merriweather"'),
+          document.fonts.load('italic 700 11px "Merriweather"'),
         ]);
         await document.fonts.ready;
       } catch (error) {
@@ -105,15 +113,16 @@ export const generateResumePdf = async ({ html, css: rawCss }) => {
       }
     });
 
-    // Diagnostics (warning only, never blocks the download)
+    // Diagnostics: works for every template (.resume-template is common)
     const diagnostics = await page.evaluate(() => {
-      const template = document.querySelector(".template-one");
+      const template = document.querySelector(".resume-template");
 
       if (!template) return { error: "Template element not found" };
 
       const style = getComputedStyle(template);
 
       return {
+        templateClass: template.className,
         padding: style.padding,
         fontSize: style.fontSize,
         fontFamily: style.fontFamily,
@@ -125,9 +134,7 @@ export const generateResumePdf = async ({ html, css: rawCss }) => {
       throw new Error(diagnostics.error);
     }
 
-    if (diagnostics.padding !== "52px 62px" || diagnostics.fontSize !== "11px") {
-      console.warn("Template CSS mismatch:", diagnostics);
-    }
+    console.log("PDF diagnostics:", diagnostics);
 
     const pdfBuffer = await page.pdf({
       format: "A4",
