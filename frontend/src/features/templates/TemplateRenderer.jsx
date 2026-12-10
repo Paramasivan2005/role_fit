@@ -1,6 +1,16 @@
 import React from "react";
 import TemplateOne from "./template-one/TemplateOne";
 import ResumePreview from "./../components/preview/ResumePreview";
+import TemplateTwo from "./template-two/TemplateTwo";
+
+// Ovvoru pudhu template um inga add pannunga
+const TEMPLATES = {
+  "ios-developer": TemplateOne,
+  "frontend-developer": TemplateTwo,
+  // "template-three-slug": TemplateThree,
+};
+// console.log("Template object:", template);
+// console.log("Slug:", slug, "| matched:", Boolean(TEMPLATES[slug]));
 
 const TemplateRenderer = ({
   template,
@@ -9,11 +19,12 @@ const TemplateRenderer = ({
   customSectionData = {},
   sectionOrder,
 }) => {
-  const templateSlug = template?.slug?.trim().toLowerCase();
+  const slug = template?.slug?.trim().toLowerCase();
+  const SelectedTemplate = TEMPLATES[slug];
 
-  if (templateSlug === "ios-developer") {
+  if (SelectedTemplate) {
     return (
-      <TemplateOne
+      <SelectedTemplate
         resumeData={resumeData}
         customSections={customSections}
         customSectionData={customSectionData}

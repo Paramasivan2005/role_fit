@@ -95,8 +95,8 @@ const TemplateOne = ({
     if (!summary?.trim()) return null;
 
     return (
-      <section className="ios-section">
-        <h3 className="ios-section-title">Professional Summary</h3>
+      <section className="ios-section resume-section">
+        <h3 className="ios-section-title resume-section-title">Professional Summary</h3>
         <p>{summary}</p>
       </section>
     );
@@ -107,8 +107,8 @@ const TemplateOne = ({
     if (validExperience.length === 0) return null;
 
     return (
-      <section className="ios-section">
-        <h3 className="ios-section-title">Professional Experience</h3>
+      <section className="ios-section resume-section">
+        <h3 className="ios-section-title resume-section-title">Professional Experience</h3>
 
         {validExperience.map((item, index) => (
           <div className="ios-experience-item" key={item.id || index}>
@@ -151,8 +151,8 @@ const TemplateOne = ({
     if (validProjects.length === 0) return null;
 
     return (
-      <section className="ios-section">
-        <h3 className="ios-section-title">Projects</h3>
+      <section className="ios-section resume-section">
+        <h3 className="ios-section-title resume-section-title">Projects</h3>
 
         {validProjects.map((project, index) => (
           <div className="ios-experience-item" key={project.id || index}>
@@ -200,8 +200,8 @@ const TemplateOne = ({
     if (validEducation.length === 0) return null;
 
     return (
-      <section className="ios-section">
-        <h3 className="ios-section-title">Education</h3>
+      <section className="ios-section resume-section">
+        <h3 className="ios-section-title resume-section-title">Education</h3>
 
         {validEducation.map((item, index) => (
           <div className="ios-education-item" key={item.id || index}>
@@ -233,8 +233,8 @@ const TemplateOne = ({
     if (skillList.length === 0) return null;
 
     return (
-      <section className="ios-section">
-        <h3 className="ios-section-title">Technical Skills</h3>
+      <section className="ios-section resume-section">
+        <h3 className="ios-section-title resume-section-title">Technical Skills</h3>
 
         <ul className="ios-bullet-list">
           {skillList.map((skill, index) => (
@@ -250,8 +250,8 @@ const TemplateOne = ({
     if (validCertifications.length === 0) return null;
 
     return (
-      <section className="ios-section">
-        <h3 className="ios-section-title">Certifications</h3>
+      <section className="ios-section resume-section">
+        <h3 className="ios-section-title resume-section-title">Certifications</h3>
 
         {validCertifications.map((item, index) => (
           <div className="ios-experience-item" key={item.id || index}>
@@ -279,8 +279,8 @@ const TemplateOne = ({
     if (!data.title && !data.description) return null;
 
     return (
-      <section className="ios-section" key={section}>
-        <h3 className="ios-section-title">{section}</h3>
+      <section className="ios-section resume-section" key={section}>
+        <h3 className="ios-section-title resume-section-title">{section}</h3>
 
         {data.title && <strong>{data.title}</strong>}
 
@@ -301,7 +301,7 @@ const TemplateOne = ({
   };
 
   return (
-    <div className="template-one">
+    <div className="resume-template template-one">
       {sectionOrder.map((section) => {
         const renderer = sectionRenderers[section];
 
@@ -309,7 +309,6 @@ const TemplateOne = ({
           return <React.Fragment key={section}>{renderer()}</React.Fragment>;
         }
 
-        // Only render custom sections that are currently active.
         if (customSections.includes(section)) {
           return renderCustomSection(section);
         }

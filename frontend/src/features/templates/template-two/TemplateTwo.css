@@ -1,0 +1,246 @@
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,700&family=Montserrat:wght@700&family=Open+Sans:wght@400;700&display=swap");
+
+/* =========================================
+   TEMPLATE TWO - Front End Developer
+   Source design: Letter (612pt) scaled to A4 (794px).
+   Fonts: Montserrat (name/title), Open Sans (headings/contact),
+          Merriweather (content)
+   Colors: heading blue #4A86E8 (main) / #2079C7 (sidebar), text #000, muted #666
+========================================= */
+
+.template-two {
+  width: 794px;
+  min-height: 0;
+  height: auto;
+  box-sizing: border-box;
+
+  /* padding-bottom (48px) must match PAGE_PADDING_BOTTOM in ResumePreviewPanel.jsx */
+  padding: 48px 68px 48px 53px;
+
+  background: #ffffff;
+  color: #000000;
+
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: calc(11.7px * var(--font-scale, 1));
+  line-height: 1.42;
+
+  overflow-wrap: break-word;
+}
+
+.template-two *,
+.template-two *::before,
+.template-two *::after {
+  box-sizing: border-box;
+}
+
+.template-two h1,
+.template-two h2,
+.template-two h3,
+.template-two p,
+.template-two ul {
+  margin: 0;
+}
+
+/* =========================================
+   LAYOUT: main column 467px + sidebar 172px
+========================================= */
+
+.template-two .t2-header,
+.template-two .t2-columns {
+  display: grid;
+  grid-template-columns: 467px 172px;
+  column-gap: 34px;
+  align-items: start;
+}
+
+.template-two .t2-col {
+  min-width: 0;
+}
+
+/* =========================================
+   HEADER (first page only)
+========================================= */
+
+.template-two .t2-header {
+  margin-bottom: 50px;
+}
+
+.template-two .t2-name {
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: calc(31px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.template-two .t2-title {
+  margin-top: 6px !important;
+
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: calc(23px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.template-two .t2-summary {
+  margin-top: 4px !important;
+
+  font-size: calc(11.7px * var(--font-scale, 1));
+  line-height: 1.42;
+  white-space: pre-line;
+}
+
+.template-two .t2-contact {
+  font-size: calc(11.7px * var(--font-scale, 1));
+  line-height: 1.42;
+}
+
+.template-two .t2-contact a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.template-two .t2-contact a.t2-email {
+  color: #1155cc;
+  text-decoration: underline;
+}
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.template-two .t2-section {
+  margin-bottom: 36px;
+}
+
+.template-two .t2-section-title {
+  margin-bottom: 20px !important;
+
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: calc(11.7px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.template-two .t2-col-main .t2-section-title {
+  color: #4a86e8;
+}
+
+.template-two .t2-col-side .t2-section-title {
+  color: #2079c7;
+}
+
+/* =========================================
+   ENTRIES (experience / projects / education)
+========================================= */
+
+.template-two .t2-entry {
+  margin-bottom: 20px;
+}
+
+.template-two .t2-entry-title {
+  font-family: "Merriweather", Georgia, serif;
+  font-size: calc(14.3px * var(--font-scale, 1));
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.template-two .t2-entry-title strong {
+  font-weight: 700;
+}
+
+.template-two .t2-regular {
+  font-weight: 400;
+}
+
+.template-two .t2-role {
+  margin-top: 6px;
+
+  font-family: "Merriweather", Georgia, serif;
+  font-size: calc(14.3px * var(--font-scale, 1));
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.template-two .t2-date {
+  margin-top: 4px;
+
+  font-family: "Merriweather", Georgia, serif;
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.template-two .t2-bullets {
+  margin-top: 4px;
+  padding-left: 23px;
+
+  list-style-type: disc;
+  color: #666666;
+
+  font-family: "Merriweather", Georgia, serif;
+  font-size: calc(11.7px * var(--font-scale, 1));
+  line-height: 1.56;
+}
+
+.template-two .t2-bullets li {
+  margin: 0;
+  padding: 0;
+}
+
+.template-two .t2-bullets--side {
+  margin-top: 0;
+}
+
+.template-two .t2-links {
+  margin-top: 4px;
+
+  display: flex;
+  gap: 12px;
+
+  font-size: calc(11.7px * var(--font-scale, 1));
+}
+
+.template-two .t2-links a {
+  color: #1155cc;
+}
+
+/* =========================================
+   SIDEBAR CONTENT
+========================================= */
+
+.template-two .t2-skill {
+  color: #666666;
+
+  font-family: "Merriweather", Georgia, serif;
+  font-size: calc(11.7px * var(--font-scale, 1));
+  line-height: 1.57;
+}
+
+.template-two .t2-edu-degree {
+  margin-top: 6px;
+
+  font-family: "Merriweather", Georgia, serif;
+  font-size: calc(11.7px * var(--font-scale, 1));
+  line-height: 1.5;
+}
+
+.template-two .t2-muted {
+  margin-top: 6px;
+
+  color: #666666;
+
+  font-family: "Merriweather", Georgia, serif;
+  font-size: calc(11.7px * var(--font-scale, 1));
+  line-height: 1.5;
+}
+
+.template-two .t2-col-side .t2-entry .t2-entry-title:first-child {
+  margin-top: 0;
+}
+
+.template-two .t2-col-side .t2-entry-title {
+  font-size: calc(14.3px * var(--font-scale, 1));
+}

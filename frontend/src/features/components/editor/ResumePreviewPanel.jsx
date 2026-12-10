@@ -5,8 +5,12 @@ import TemplateRenderer from "../../templates/TemplateRenderer";
 const PAGE_WIDTH = 794;
 const PAGE_HEIGHT = 1123;
 
+// Bottom padding used by two-column templates (must match TemplateTwo.css padding-bottom)
+const PAGE_PADDING_BOTTOM = 48;
+
 const ResumePreviewPanel = ({
   template,
+  fontScale = 1,
   personalInfo,
   summary,
   skills,
@@ -47,10 +51,291 @@ const ResumePreviewPanel = ({
     return () => observer.disconnect();
   }, []);
 
-  // Split the resume into A4 pages without Paged.js.
+  // Split the resume into A4 pages.
   useEffect(() => {
     let cancelled = false;
     const currentRenderId = ++renderIdRef.current;
+
+    const isCancelled = () =>
+      cancelled || currentRenderId !== renderIdRef.current;
+
+    // Creates an empty page shell (same classes as the template root)
+    const createPageShell = (originalTemplate, target) => {
+      const page = originalTemplate.cloneNode(false);
+
+      page.classList.add("resume-page");
+      page.style.setProperty("--font-scale", fontScale);
+
+      page.style.width = `${PAGE_WIDTH}px`;
+      page.style.height = `${PAGE_HEIGHT}px`;
+      page.style.minHeight = `${PAGE_HEIGHT}px`;
+
+      target.appendChild(page);
+
+      return page;
+    };
+
+    // ------------------------------------------------------------
+    // SINGLE COLUMN templates (TemplateOne etc.)
+    // Needs: .resume-section, .resume-section-title
+    // ------------------------------------------------------------
+    const paginateSingleColumn = (originalTemplate, target) => {
+      const createPage = () => createPageShell(originalTemplate, target);
+
+      const isOverflowing = (page) => page.scrollHeight > page.clientHeight + 1;
+
+      let currentPage = createPage();
+
+      const createSectionSegment = (page, heading, sourceSection) => {
+        const section = sourceSection.cloneNode(false);
+
+        if (heading) {
+          section.appendChild(heading.cloneNode(true));
+        }
+
+        page.appendChild(section);
+
+        return section;
+      };
+
+      const originalElements = Array.from(originalTemplate.children);
+
+      for (const element of originalElements) {
+        if (isCancelled()) return;
+
+        if (element.classList.contains("resume-section")) {
+          const heading = element.querySelector(".resume-section-title");
+
+          const contentElements = Array.from(element.children).filter(
+            (child) => !child.classList.contains("resume-section-title"),
+          );
+
+          if (contentElements.length === 0) {
+            const sectionClone = element.cloneNode(true);
+
+            currentPage.appendChild(sectionClone);
+
+            if (isOverflowing(currentPage)) {
+              currentPage.removeChild(sectionClone);
+
+              if (currentPage.children.length > 0) {
+                currentPage = createPage();
+                currentPage.appendChild(sectionClone);
+              } else {
+                currentPage.appendChild(sectionClone);
+                currentPage.classList.add("resume-page--expanded");
+              }
+            }
+
+            continue;
+          }
+
+          let currentSegment = null;
+
+          for (const contentElement of contentElements) {
+            if (!currentSegment) {
+              currentSegment = createSectionSegment(
+                currentPage,
+                heading,
+                element,
+              );
+            }
+
+            const contentClone = contentElement.cloneNode(true);
+
+            currentSegment.appendChild(contentClone);
+
+            if (!isOverflowing(currentPage)) continue;
+
+            currentSegment.removeChild(contentClone);
+
+            const headingCount = heading ? 1 : 0;
+
+            const hasPreviousEntries =
+              currentSegment.children.length > headingCount;
+
+            const hasOtherPageContent = Array.from(currentPage.children).some(
+              (child) => child !== currentSegment,
+            );
+
+            if (hasPreviousEntries || hasOtherPageContent) {
+              if (!hasPreviousEntries) {
+                currentPage.removeChild(currentSegment);
+              }
+
+              currentPage = createPage();
+
+              currentSegment = createSectionSegment(
+                currentPage,
+                heading,
+                element,
+              );
+
+              currentSegment.appendChild(contentClone);
+            } else {
+              currentSegment.appendChild(contentClone);
+              currentPage.classList.add("resume-page--expanded");
+            }
+
+            if (isOverflowing(currentPage)) {
+              currentPage.classList.add("resume-page--expanded");
+            }
+          }
+
+          continue;
+        }
+
+        // Elements outside sections (header etc.)
+        const elementClone = element.cloneNode(true);
+
+        currentPage.appendChild(elementClone);
+
+        if (isOverflowing(currentPage)) {
+          currentPage.removeChild(elementClone);
+
+          if (currentPage.children.length > 0) {
+            currentPage = createPage();
+            currentPage.appendChild(elementClone);
+          } else {
+            currentPage.appendChild(elementClone);
+            currentPage.classList.add("resume-page--expanded");
+          }
+
+          if (isOverflowing(currentPage)) {
+            currentPage.classList.add("resume-page--expanded");
+          }
+        }
+      }
+    };
+
+    // ------------------------------------------------------------
+    // TWO COLUMN templates (TemplateTwo etc.)
+    // Needs:
+    //   .resume-header          -> shown on first page only
+    //   .resume-columns         -> wrapper of the columns
+    //   .resume-col[data-col]   -> each column (filled independently)
+    //   .resume-section / .resume-section-title inside columns
+    // ------------------------------------------------------------
+    const paginateTwoColumn = (originalTemplate, target) => {
+      const sourceHeader = originalTemplate.querySelector(".resume-header");
+      const sourceColumnsWrap =
+        originalTemplate.querySelector(".resume-columns");
+      const sourceColumns = Array.from(sourceColumnsWrap.children);
+
+      const pages = [];
+
+      const createPage = () => {
+        const isFirst = pages.length === 0;
+        const page = createPageShell(originalTemplate, target);
+
+        if (isFirst && sourceHeader) {
+          page.appendChild(sourceHeader.cloneNode(true));
+        }
+
+        const wrap = sourceColumnsWrap.cloneNode(false);
+        page.appendChild(wrap);
+
+        const cols = sourceColumns.map((sourceCol) => {
+          const col = sourceCol.cloneNode(false);
+          wrap.appendChild(col);
+          return col;
+        });
+
+        pages.push({ page, cols });
+      };
+
+      const ensurePage = (index) => {
+        while (pages.length <= index) createPage();
+      };
+
+      // Does this column go below the usable page area?
+      // Uses ratios so it works with the CSS zoom used for preview scaling.
+      const columnOverflows = (page, col) => {
+        const pageRect = page.getBoundingClientRect();
+        const ratio = pageRect.height / PAGE_HEIGHT;
+
+        const limit =
+          pageRect.top + (PAGE_HEIGHT - PAGE_PADDING_BOTTOM) * ratio;
+
+        return col.getBoundingClientRect().bottom > limit + 1;
+      };
+
+      ensurePage(0);
+
+      sourceColumns.forEach((sourceCol, colIndex) => {
+        let pageIndex = 0;
+
+        const currentCol = () => pages[pageIndex].cols[colIndex];
+        const currentPage = () => pages[pageIndex].page;
+
+        Array.from(sourceCol.children).forEach((section) => {
+          if (isCancelled()) return;
+
+          const heading = section.querySelector(
+            ":scope > .resume-section-title",
+          );
+
+          const items = Array.from(section.children).filter(
+            (child) => !child.classList.contains("resume-section-title"),
+          );
+
+          let segment = null;
+
+          const startSegment = () => {
+            segment = section.cloneNode(false);
+
+            if (heading) {
+              segment.appendChild(heading.cloneNode(true));
+            }
+
+            currentCol().appendChild(segment);
+          };
+
+          // Section without items: just place it
+          if (items.length === 0) {
+            currentCol().appendChild(section.cloneNode(true));
+            return;
+          }
+
+          items.forEach((item) => {
+            if (isCancelled()) return;
+
+            if (!segment) startSegment();
+
+            const itemClone = item.cloneNode(true);
+
+            segment.appendChild(itemClone);
+
+            if (!columnOverflows(currentPage(), currentCol())) return;
+
+            // Overflow: take the item out and move it to the next page
+            segment.removeChild(itemClone);
+
+            const headingCount = heading ? 1 : 0;
+
+            const segmentHasItems = segment.children.length > headingCount;
+
+            const colHasOtherContent = Array.from(currentCol().children).some(
+              (child) => child !== segment,
+            );
+
+            if (segmentHasItems || colHasOtherContent) {
+              // Never leave a heading alone at the bottom of a page
+              if (!segmentHasItems) {
+                currentCol().removeChild(segment);
+              }
+
+              pageIndex += 1;
+              ensurePage(pageIndex);
+              startSegment();
+            }
+            // else: the item alone is taller than a page, so keep it here.
+
+            segment.appendChild(itemClone);
+          });
+        });
+      });
+    };
 
     const generatePages = async () => {
       const source = sourceRef.current;
@@ -65,171 +350,23 @@ const ResumePreviewPanel = ({
           await document.fonts.ready;
         }
 
-        if (cancelled || currentRenderId !== renderIdRef.current) {
-          return;
-        }
+        if (isCancelled()) return;
 
-        const originalTemplate = source.querySelector(".template-one");
+        const originalTemplate = source.querySelector(".resume-template");
 
         if (!originalTemplate) {
-          console.warn("CSS pagination currently supports TemplateOne only.");
+          console.warn("Template root needs the .resume-template class.");
           return;
         }
 
-        const createPage = () => {
-          const page = originalTemplate.cloneNode(false);
+        // Fonts used only by the clones can load late, so wait again
+        target.replaceChildren();
 
-          page.classList.add("resume-page");
-
-          page.style.width = `${PAGE_WIDTH}px`;
-          page.style.height = `${PAGE_HEIGHT}px`;
-          page.style.minHeight = `${PAGE_HEIGHT}px`;
-
-          target.appendChild(page);
-
-          return page;
-        };
-
-        const isOverflowing = (page) => {
-          return page.scrollHeight > page.clientHeight + 1;
-        };
-
-        let currentPage = createPage();
-
-        const createSectionSegment = (page, heading) => {
-          const section = document.createElement("section");
-
-          section.className = "ios-section";
-
-          if (heading) {
-            section.appendChild(heading.cloneNode(true));
-          }
-
-          page.appendChild(section);
-
-          return section;
-        };
-
-        const originalElements = Array.from(originalTemplate.children);
-
-        for (const element of originalElements) {
-          if (cancelled || currentRenderId !== renderIdRef.current) {
-            return;
-          }
-
-          // Handle resume sections separately so their entries
-          // can move to another page without losing the heading.
-          if (element.classList.contains("ios-section")) {
-            const heading = element.querySelector(".ios-section-title");
-
-            const contentElements = Array.from(element.children).filter(
-              (child) => !child.classList.contains("ios-section-title"),
-            );
-
-            if (contentElements.length === 0) {
-              const sectionClone = element.cloneNode(true);
-
-              currentPage.appendChild(sectionClone);
-
-              if (isOverflowing(currentPage)) {
-                currentPage.removeChild(sectionClone);
-
-                if (currentPage.children.length > 0) {
-                  currentPage = createPage();
-                  currentPage.appendChild(sectionClone);
-                } else {
-                  currentPage.appendChild(sectionClone);
-                  currentPage.classList.add("resume-page--expanded");
-                }
-              }
-
-              continue;
-            }
-
-            let currentSegment = null;
-
-            for (const contentElement of contentElements) {
-              if (!currentSegment) {
-                currentSegment = createSectionSegment(currentPage, heading);
-              }
-
-              const contentClone = contentElement.cloneNode(true);
-
-              currentSegment.appendChild(contentClone);
-
-              if (!isOverflowing(currentPage)) {
-                continue;
-              }
-
-              // Remove the entry temporarily.
-              currentSegment.removeChild(contentClone);
-
-              const headingCount = heading ? 1 : 0;
-
-              const hasPreviousEntries =
-                currentSegment.children.length > headingCount;
-
-              const hasOtherPageContent = Array.from(currentPage.children).some(
-                (child) => child !== currentSegment,
-              );
-
-              if (hasPreviousEntries || hasOtherPageContent) {
-                // If the section has no entries yet, move its
-                // heading together with the first entry.
-                if (!hasPreviousEntries) {
-                  currentPage.removeChild(currentSegment);
-                }
-
-                currentPage = createPage();
-
-                currentSegment = createSectionSegment(currentPage, heading);
-
-                currentSegment.appendChild(contentClone);
-              } else {
-                // An individual entry is taller than a full page.
-                // Preserve it instead of clipping or deleting it.
-                currentSegment.appendChild(contentClone);
-
-                currentPage.classList.add("resume-page--expanded");
-              }
-
-              // If one individual entry is taller than the page,
-              // allow the page to expand so no content is lost.
-              if (isOverflowing(currentPage)) {
-                currentPage.classList.add("resume-page--expanded");
-              }
-            }
-
-            continue;
-          }
-
-          // Handle elements outside sections, such as the header.
-          const elementClone = element.cloneNode(true);
-
-          currentPage.appendChild(elementClone);
-
-          if (isOverflowing(currentPage)) {
-            currentPage.removeChild(elementClone);
-
-            if (currentPage.children.length > 0) {
-              currentPage = createPage();
-              currentPage.appendChild(elementClone);
-            } else {
-              currentPage.appendChild(elementClone);
-
-              currentPage.classList.add("resume-page--expanded");
-            }
-
-            if (isOverflowing(currentPage)) {
-              currentPage.classList.add("resume-page--expanded");
-            }
-          }
+        if (originalTemplate.querySelector(".resume-columns")) {
+          paginateTwoColumn(originalTemplate, target);
+        } else {
+          paginateSingleColumn(originalTemplate, target);
         }
-
-        console.log(
-          "Resume pages generated:",
-          target.querySelectorAll(".resume-page").length,
-        );
       } catch (error) {
         console.error("Resume pagination failed:", error);
       }
@@ -242,6 +379,7 @@ const ResumePreviewPanel = ({
     };
   }, [
     template,
+    fontScale,
     personalInfo,
     summary,
     skills,
@@ -270,7 +408,11 @@ const ResumePreviewPanel = ({
 
       <div className="resume-preview-viewport" ref={viewportRef}>
         {/* Hidden source used to measure the original resume. */}
-        <div className="resume-preview-source" ref={sourceRef}>
+        <div
+          className="resume-preview-source"
+          ref={sourceRef}
+          style={{ "--font-scale": fontScale }}
+        >
           <TemplateRenderer
             template={template}
             resumeData={{
