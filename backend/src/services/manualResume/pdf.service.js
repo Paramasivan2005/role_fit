@@ -34,6 +34,7 @@ export const generateResumePdf = async ({ html, css: rawCss }) => {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Template One: Montserrat | Template Two: Open Sans, Merriweather -->
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Open+Sans:wght@400;700&family=Merriweather:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Open+Sans:wght@400;700&family=Merriweather:ital,wght@0,400;0,700;1,700&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 
     <style>
       /* Minimal Tailwind-preflight-like reset so PDF matches the preview */
@@ -106,6 +107,9 @@ export const generateResumePdf = async ({ html, css: rawCss }) => {
           document.fonts.load('400 11px "Merriweather"'),
           document.fonts.load('700 11px "Merriweather"'),
           document.fonts.load('italic 700 11px "Merriweather"'),
+          // Template Three
+          document.fonts.load('400 11px "EB Garamond"'),
+          document.fonts.load('700 11px "EB Garamond"'),
         ]);
         await document.fonts.ready;
       } catch (error) {
