@@ -4,16 +4,15 @@ import ResumePreview from "./../components/preview/ResumePreview";
 import TemplateTwo from "./template-two/TemplateTwo";
 import TemplateThree from "./template-three/TemplateThree"
 import TemplateFour from "./template-four/TemplateFour";
+import TemplateFive from "./template-five/TemplateFive";
 
-// Ovvoru pudhu template um inga add pannunga
 const TEMPLATES = {
   "ios-developer": TemplateOne,
   "frontend-developer": TemplateTwo,
   "entry-level-frontend-developer": TemplateThree,
   "javascript-developer": TemplateFour,
+  "react-frontend-developer": TemplateFive,
 };
-// console.log("Template object:", template);
-// console.log("Slug:", slug, "| matched:", Boolean(TEMPLATES[slug]));
 
 const TemplateRenderer = ({
   template,
