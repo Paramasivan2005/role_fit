@@ -13,6 +13,7 @@ import aiAnalyzerRoute from "./routes/aiAnalyzer.routes.js";
 import analyzeJobRoutes from "./routes/analyzeJob.routes.js";
 import notificationRoutes from "./routes/notification.Route.js";
 import manualResumeRoutes from "./routes/manualResume.routes.js";
+import coverLetterRoutes from "./routes/coverLetter.routes.js";
 
 const app = express();
 
@@ -53,5 +54,6 @@ app.use("/api/ai-analyzer", aiAnalyzerRoute);
 app.use("/api", profileRoute);
 app.use("/api/analyze-job", analyzeJobRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/cover-letter", coverLetterRoutes);
 
 export default app;
