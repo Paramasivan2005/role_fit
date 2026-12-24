@@ -1,0 +1,133 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@300;400;700&display=swap");
+
+/* TEMPLATE EIGHT - iOS Developer, single column (Letter scaled to A4) */
+
+.template-eight {
+    width: 794px;
+    height: auto;
+    box-sizing: border-box;
+    padding: 40px 70px 40px;
+    background: #ffffff;
+    color: #666666;
+    font-family: "Roboto", Arial, sans-serif;
+    font-size: calc(12.4px * var(--font-scale, 1));
+    font-weight: 300;
+    line-height: 1.42;
+    overflow-wrap: break-word;
+}
+
+.template-eight *,
+.template-eight *::before,
+.template-eight *::after {
+    box-sizing: border-box;
+}
+
+.template-eight h1,
+.template-eight h2,
+.template-eight h3,
+.template-eight p,
+.template-eight ul {
+    margin: 0;
+    padding: 0;
+}
+
+.template-eight a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Header and summary */
+.template-eight .t8-name {
+    color: #45818e;
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: calc(30px * var(--font-scale, 1));
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.template-eight .t8-title {
+    font-size: calc(18px * var(--font-scale, 1));
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+.template-eight .t8-contact {
+    font-size: calc(11.5px * var(--font-scale, 1));
+    font-weight: 400;
+    white-space: pre-wrap;
+}
+
+.template-eight .t8-header {
+    margin-bottom: 12px;
+}
+
+.template-eight .t8-summary {
+    margin-bottom: 18px;
+    text-align: justify;
+}
+
+/* Sections */
+.template-eight .t8-section {
+    margin-bottom: 15px;
+}
+
+.template-eight .t8-section-title {
+    margin-bottom: 13px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e6e6e6;
+    color: #76a5af;
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: calc(11.5px * var(--font-scale, 1));
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* Entries */
+.template-eight .t8-entry {
+    margin-bottom: 14px;
+}
+
+.template-eight .t8-entry:last-child {
+    margin-bottom: 0;
+}
+
+.template-eight .t8-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+    font-size: calc(14.3px * var(--font-scale, 1));
+}
+
+.template-eight .t8-date {
+    flex-shrink: 0;
+    color: #000000;
+    font-weight: 400;
+}
+
+.template-eight .t8-sub {
+    font-size: calc(14.3px * var(--font-scale, 1));
+}
+
+.template-eight .t8-bold {
+    font-weight: 700;
+}
+
+.template-eight .t8-bullets {
+    margin-top: 5px;
+    list-style: none;
+}
+
+.template-eight .t8-bullets li {
+    position: relative;
+    padding-left: 47px;
+}
+
+.template-eight .t8-bullets li::before {
+    content: "\25CF";
+    position: absolute;
+    left: 24px;
+    color: #45818e;
+    font-size: 0.7em;
+    line-height: 2.5;
+}

@@ -1,0 +1,145 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap");
+
+/* TEMPLATE FIVE - React Front End Developer
+   Source: Letter page, scaled to A4 (794px) */
+
+.template-five {
+  width: 794px;
+  height: auto;
+  box-sizing: border-box;
+  padding: 28px 70px 40px;
+  background: #ffffff;
+  color: #000000;
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: calc(13px * var(--font-scale, 1));
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.template-five *,
+.template-five *::before,
+.template-five *::after {
+  box-sizing: border-box;
+  font-family: "Montserrat", Arial, sans-serif;
+}
+
+.template-five h1,
+.template-five h3,
+.template-five p,
+.template-five ul {
+  margin: 0;
+  padding: 0;
+}
+
+.template-five a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Header */
+.template-five .t5-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.template-five .t5-name {
+  font-size: calc(20.5px * var(--font-scale, 1));
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.template-five .t5-contact {
+  margin-top: 2px;
+  font-size: calc(12.1px * var(--font-scale, 1));
+}
+
+/* Sections */
+.template-five .t5-section {
+  margin-bottom: 16px;
+}
+
+.template-five .t5-section-title {
+  margin-bottom: 8px;
+  padding-bottom: 3px;
+  text-align: center;
+  border-bottom: 1px solid #000000;
+  font-size: calc(14.3px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+/* Entries */
+.template-five .t5-entry {
+  margin-bottom: 17px;
+}
+
+.template-five .t5-entry:last-child {
+  margin-bottom: 0;
+}
+
+.template-five .t5-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  font-size: calc(14.3px * var(--font-scale, 1));
+}
+
+.template-five .t5-date {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.template-five .t5-small {
+  font-size: calc(13px * var(--font-scale, 1));
+}
+
+/* Bullets */
+.template-five .t5-bullets {
+  list-style: none;
+}
+
+.template-five .t5-bullets li {
+  position: relative;
+  padding-left: 47px;
+}
+
+.template-five .t5-bullets li::before {
+  content: "\25CF";
+  position: absolute;
+  left: 25px;
+  font-size: 0.8em;
+}
+
+/* Skills: 4 balanced columns with hanging indent */
+.template-five .t5-skills {
+  columns: 4;
+  column-gap: 0;
+  list-style: none;
+}
+
+.template-five .t5-skills li {
+  break-inside: avoid;
+  padding: 0 12px 0 12px;
+  text-indent: -12px;
+}
+
+.template-five .t5-skills li::before {
+  content: "\25CF";
+  display: inline-block;
+  width: 12px;
+  text-indent: 0;
+  text-align: left;
+  font-size: 0.8em;
+}
+
+/* Company name is regular, degree is bold in this design */
+.template-five .t5-company {
+  font-weight: 400;
+}
+
+.template-five .t5-degree {
+  font-weight: 700;
+}
