@@ -1,0 +1,195 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:ital,wght@0,300;0,400;0,700;1,300&display=swap");
+
+/* TEMPLATE SIX - Entry Level Front End Developer, two columns, A4 */
+
+/* The extra selector weight stops .resume-page from removing the sidebar panel */
+div.resume-template.template-six {
+    width: 794px;
+    height: auto;
+    box-sizing: border-box;
+    /* 48px bottom must match PAGE_PADDING_BOTTOM in ResumePreviewPanel.jsx */
+    padding: 56px 51px 48px 49px;
+    background: #ffffff linear-gradient(#f6f4fe, #f6f4fe) 543px 38px / 224px 1045px no-repeat;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color: #6b6b6b;
+    font-family: "Roboto", Arial, sans-serif;
+    font-size: calc(12.7px * var(--font-scale, 1));
+    font-weight: 300;
+    line-height: 1.42;
+    overflow-wrap: break-word;
+}
+
+.template-six *,
+.template-six *::before,
+.template-six *::after {
+    box-sizing: border-box;
+}
+
+.template-six h1,
+.template-six h2,
+.template-six h3,
+.template-six p,
+.template-six ul {
+    margin: 0;
+    padding: 0;
+}
+
+.template-six a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.template-six .t6-columns {
+    display: grid;
+    grid-template-columns: 454px 181px;
+    column-gap: 59px;
+    align-items: start;
+}
+
+.template-six .t6-col {
+    min-width: 0;
+}
+
+/* Header */
+.template-six .t6-header {
+    margin-bottom: 29px;
+}
+
+.template-six .t6-name {
+    color: #674ea7;
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: calc(33px * var(--font-scale, 1));
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.template-six .t6-title {
+    font-size: calc(18px * var(--font-scale, 1));
+    font-weight: 400;
+}
+
+.template-six .t6-summary {
+    margin-top: 8px;
+    white-space: pre-line;
+}
+
+/* Sections */
+.template-six .t6-section {
+    margin-bottom: 18px;
+}
+
+.template-six .t6-section-title {
+    margin-bottom: 14px;
+    color: #674ea7;
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: calc(11.8px * var(--font-scale, 1));
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.template-six .t6-section-title::after {
+    content: "";
+    display: block;
+    margin-top: 16px;
+    border-top: 1px solid #e3e1e8;
+}
+
+.template-six .t6-col-main .t6-section-title::after {
+    width: 423px;
+}
+
+.template-six .t6-col-side .t6-section {
+    margin-bottom: 28px;
+}
+
+/* Main column entries */
+.template-six .t6-entry {
+    margin-bottom: 14px;
+}
+
+.template-six .t6-org {
+    font-size: calc(14px * var(--font-scale, 1));
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.template-six .t6-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: calc(14px * var(--font-scale, 1));
+    font-weight: 400;
+}
+
+.template-six .t6-date {
+    flex-shrink: 0;
+    color: #000000;
+    font-size: calc(13px * var(--font-scale, 1));
+    font-weight: 400;
+}
+
+.template-six .t6-bullets {
+    margin-top: 5px;
+    list-style: none;
+}
+
+.template-six .t6-bullets li {
+    position: relative;
+    padding-left: 48px;
+}
+
+.template-six .t6-bullets li::before {
+    content: "\25CF";
+    position: absolute;
+    left: 25px;
+    color: #8e7cc3;
+    font-size: 0.7em;
+    line-height: 2.5;
+}
+
+/* Sidebar */
+.template-six .t6-col-side {
+    font-size: calc(11.7px * var(--font-scale, 1));
+    line-height: 1.45;
+}
+
+.template-six .t6-list {
+    list-style: none;
+}
+
+.template-six .t6-list li {
+    padding-left: 8px;
+    text-indent: -8px;
+}
+
+.template-six .t6-list li::before {
+    content: "•";
+    display: inline-block;
+    width: 8px;
+    text-indent: 0;
+}
+
+.template-six .t6-group {
+    margin-bottom: 17px;
+}
+
+.template-six .t6-group-label {
+    font-style: italic;
+}
+
+.template-six .t6-edu {
+    margin-bottom: 12px;
+    font-size: calc(10.8px * var(--font-scale, 1));
+}
+
+.template-six .t6-edu-main {
+    font-size: calc(13.2px * var(--font-scale, 1));
+    font-weight: 400;
+}
+
+.template-six .t6-awards {
+    margin-top: 6px;
+    white-space: pre-line;
+}
