@@ -6,6 +6,7 @@ import TemplateThree from "./template-three/TemplateThree"
 import TemplateFour from "./template-four/TemplateFour";
 import TemplateFive from "./template-five/TemplateFive";
 import TemplateSix from "./template-six/TemplateSix";
+import TemplateSeven from "./template-seven/TemplateSeven";
 
 const TEMPLATES = {
   "ios-developer": TemplateOne,
@@ -14,6 +15,7 @@ const TEMPLATES = {
   "javascript-developer": TemplateFour,
   "react-frontend-developer": TemplateFive,
   "entry-level-frontend-developer-2": TemplateSix,
+  "frontend-developer-2": TemplateSeven,
 
 };
 
