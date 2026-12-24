@@ -28,6 +28,7 @@ export default function CoverLetter() {
     }));
   };
 
+  // Generate cover letter using backend API
   const handleGenerate = async (event) => {
     event.preventDefault();
 
@@ -49,7 +50,10 @@ export default function CoverLetter() {
         },
         {
           withCredentials: true,
-        }
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
       );
 
       const result =
@@ -58,33 +62,62 @@ export default function CoverLetter() {
         response.data?.data?.content ??
         response.data?.content;
 
-      if (typeof result !== "string" || !result.trim()) {
+      if (
+        !response.data?.success ||
+        typeof result !== "string" ||
+        !result.trim()
+      ) {
         throw new Error(
-          "The server returned an empty cover letter. Please try again."
+          response.data?.message ||
+            "The server returned an empty cover letter. Please try again.",
         );
       }
 
-      setCoverLetter(result);
+      setCoverLetter(result.trim());
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          err.message ||
-          "Failed to generate the cover letter. Please try again."
-      );
+      console.error("Cover letter generation error:", err);
+
+      if (err.response?.status === 401) {
+        setError("Your session has expired. Please log in again.");
+      } else if (err.response?.status === 400) {
+        setError(
+          err.response?.data?.message ||
+            "Please check your information and try again.",
+        );
+      } else if (err.response?.status === 429) {
+        setError("Too many requests. Please wait a moment and try again.");
+      } else if (err.response?.status >= 500) {
+        setError(
+          err.response?.data?.message ||
+            "Server error while generating your cover letter. Please try again.",
+        );
+      } else {
+        setError(
+          err.response?.data?.message ||
+            err.message ||
+            "Failed to generate the cover letter. Please try again.",
+        );
+      }
     } finally {
       setLoading(false);
     }
   };
 
+  // Copy generated cover letter
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(coverLetter);
       setCopied(true);
+
+      setTimeout(() => {
+        setCopied(false);
+      }, 2000);
     } catch {
       setError("Unable to copy the cover letter. Please copy it manually.");
     }
   };
 
+  // Reset form and generated content
   const handleReset = () => {
     setForm(initialForm);
     setCoverLetter("");
@@ -105,6 +138,7 @@ export default function CoverLetter() {
               <h1 className="text-2xl font-bold sm:text-3xl">
                 AI Cover Letter Generator
               </h1>
+
               <p className="mt-1 text-sm text-gray-500">
                 Create a personalized cover letter for your next opportunity.
               </p>
@@ -113,10 +147,9 @@ export default function CoverLetter() {
         </header>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Input Form */}
           <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
-            <h2 className="mb-6 text-lg font-semibold">
-              Your Information
-            </h2>
+            <h2 className="mb-6 text-lg font-semibold">Your Information</h2>
 
             <form onSubmit={handleGenerate} className="space-y-5">
               <div>
@@ -126,6 +159,7 @@ export default function CoverLetter() {
                 >
                   Full Name
                 </label>
+
                 <input
                   id="fullName"
                   name="fullName"
@@ -146,6 +180,7 @@ export default function CoverLetter() {
                   >
                     Job Title
                   </label>
+
                   <input
                     id="jobTitle"
                     name="jobTitle"
@@ -165,6 +200,7 @@ export default function CoverLetter() {
                   >
                     Company Name
                   </label>
+
                   <input
                     id="companyName"
                     name="companyName"
@@ -185,6 +221,7 @@ export default function CoverLetter() {
                 >
                   Key Skills
                 </label>
+
                 <textarea
                   id="skills"
                   name="skills"
@@ -204,6 +241,7 @@ export default function CoverLetter() {
                 >
                   Experience or Projects
                 </label>
+
                 <textarea
                   id="experience"
                   name="experience"
@@ -223,6 +261,7 @@ export default function CoverLetter() {
                 >
                   Job Description
                 </label>
+
                 <textarea
                   id="jobDescription"
                   name="jobDescription"
@@ -234,6 +273,7 @@ export default function CoverLetter() {
                   required
                   className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 />
+
                 <p className="mt-1 text-right text-xs text-gray-400">
                   {form.jobDescription.length}/10000 characters
                 </p>
@@ -270,7 +310,8 @@ export default function CoverLetter() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-3 font-medium text-gray-700 transition hover:bg-gray-100"
+                  disabled={loading}
+                  className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-3 font-medium text-gray-700 transition hover:bg-gray-100 disabled:opacity-50"
                 >
                   <RotateCcw size={17} />
                   Reset
@@ -279,10 +320,12 @@ export default function CoverLetter() {
             </form>
           </section>
 
+          {/* Generated Cover Letter */}
           <section className="flex min-h-125 flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold">Your Cover Letter</h2>
+
                 <p className="mt-1 text-sm text-gray-500">
                   Your generated letter will appear here.
                 </p>
@@ -315,9 +358,11 @@ export default function CoverLetter() {
                 <div className="mb-4 rounded-full bg-gray-100 p-4 text-gray-500">
                   <FileText size={30} />
                 </div>
+
                 <h3 className="font-semibold text-gray-700">
                   No cover letter yet
                 </h3>
+
                 <p className="mt-2 max-w-xs text-sm leading-6 text-gray-500">
                   Fill in your details and job description, then generate your
                   personalized cover letter.
